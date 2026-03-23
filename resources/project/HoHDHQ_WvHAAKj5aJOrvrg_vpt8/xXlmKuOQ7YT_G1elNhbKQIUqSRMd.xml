@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Info description="This project proposes the design and implementation of an edge-intelligent Energy Management System (EMS) for hybrid and electric vehicles, leveraging the integration of MATLAB/Simulink digital twin modeling, cloud-based AI training, and ESP32-based embedded control. The system addresses the growing need for intelligent, adaptive, and sustainable vehicle powertrain management by shifting the EMS from traditional simulation environments into a real-time, embedded IoT platform.&#10;."/>
