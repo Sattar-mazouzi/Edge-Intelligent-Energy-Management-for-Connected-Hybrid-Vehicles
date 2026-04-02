@@ -21,4 +21,5 @@ end
 % set model parameter and constants
 fprintf("%s \n",">> Setting the necessary parameters and constants...");
 run('src\params.m'); 
+open_system('HevP2ReferenceApplication')    % model must be on path or in current folder
 fprintf("%s \n",">> Project setup is completed!");
