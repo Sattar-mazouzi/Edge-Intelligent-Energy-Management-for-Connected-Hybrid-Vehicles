@@ -1,0 +1,7 @@
+-I"D:/MATLAB/Edge-Intelligent Energy Management for Connected Hybrid Vehicles/models/HEVP2_R2018a/main/Work"
+-I"D:/MATLAB/Edge-Intelligent Energy Management for Connected Hybrid Vehicles/models/HEVP2_R2018a/main/Work/HevP2PowertrainController_ert_rtw"
+-I"C:/Program Files/MATLAB/R2025b/extern/include"
+-I"C:/Program Files/MATLAB/R2025b/simulink/include"
+-I"C:/Program Files/MATLAB/R2025b/rtw/c/src"
+-I"C:/Program Files/MATLAB/R2025b/rtw/c/src/ext_mode/common"
+-I"C:/Program Files/MATLAB/R2025b/rtw/c/ert"
