@@ -1,11 +1,7 @@
 
-call "setup_mingw.bat"
-
 cd .
 
-chcp 1252
-
-if "%1"=="" ("%MINGW_ROOT%\mingw32-make.exe"  -j 4 -l 4 -Oline -f HevP2PowertrainController.mk all) else ("%MINGW_ROOT%\mingw32-make.exe"  -j 4 -l 4 -Oline -f HevP2PowertrainController.mk %1)
+if "%1"=="" ("D:\MATLAB\R2025b\bin\win64\gmake"  -f wrapper.mk all) else ("D:\MATLAB\R2025b\bin\win64\gmake"  -f wrapper.mk %1)
 @if errorlevel 1 goto error_exit
 
 exit /B 0

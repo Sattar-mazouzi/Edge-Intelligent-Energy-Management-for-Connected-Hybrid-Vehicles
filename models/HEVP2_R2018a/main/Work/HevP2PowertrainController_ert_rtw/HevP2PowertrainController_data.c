@@ -7,14 +7,12 @@
  *
  * Code generated for Simulink model 'HevP2PowertrainController'.
  *
- * Model version                  : 16.1
+ * Model version                  : 16.6
  * Simulink Coder version         : 25.2 (R2025b) 28-Jul-2025
- * C/C++ source code generated on : Thu Apr 16 13:48:25 2026
+ * C/C++ source code generated on : Sat Apr 25 12:11:57 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: RISC-V->RV32I
- * Emulation hardware selection:
- *    Differs from embedded hardware (MATLAB Host)
  * Code generation objectives:
  *    1. Execution efficiency
  *    2. RAM efficiency

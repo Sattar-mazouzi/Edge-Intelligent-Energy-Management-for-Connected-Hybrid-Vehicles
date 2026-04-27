@@ -2,8 +2,8 @@
 ## Makefile generated for component 'HevP2PowertrainController'. 
 ## 
 ## Makefile     : HevP2PowertrainController.mk
-## Generated on : Thu Apr 16 13:48:42 2026
-## Final product: $(RELATIVE_PATH_TO_ANCHOR)/HevP2PowertrainController.exe
+## Generated on : Sat Apr 25 12:12:16 2026
+## Final product: $(RELATIVE_PATH_TO_ANCHOR)/HevP2PowertrainController.elf
 ## Product type : executable
 ## 
 ###########################################################################
@@ -15,40 +15,28 @@
 # Macro Descriptions:
 # PRODUCT_NAME            Name of the system to build
 # MAKEFILE                Name of this makefile
-# COMPILER_COMMAND_FILE   Compiler command listing model reference header paths
-# CMD_FILE                Command file
 
 PRODUCT_NAME              = HevP2PowertrainController
 MAKEFILE                  = HevP2PowertrainController.mk
-MATLAB_ROOT               = C:/PROGRA~1/MATLAB/R2025b
-MATLAB_BIN                = C:/PROGRA~1/MATLAB/R2025b/bin
+MATLAB_ROOT               = D:/MATLAB/R2025b
+MATLAB_BIN                = D:/MATLAB/R2025b/bin
 MATLAB_ARCH_BIN           = $(MATLAB_BIN)/win64
-START_DIR                 = D:/MATLAB/Edge-Intelligent Energy Management for Connected Hybrid Vehicles/models/HEVP2_R2018a/main/Work
+START_DIR                 = D:/MATLAB/Intelligent_EMS_for_connected_Hybrid_Vehicles/models/HEVP2_R2018a/main/Work
 SOLVER                    = 
 SOLVER_OBJ                = 
 CLASSIC_INTERFACE         = 0
 TGT_FCN_LIB               = None
 MODEL_HAS_DYNAMICALLY_LOADED_SFCNS = 0
 RELATIVE_PATH_TO_ANCHOR   = ..
-COMPILER_COMMAND_FILE     = HevP2PowertrainController_comp.rsp
-CMD_FILE                  = HevP2PowertrainController.rsp
-C_STANDARD_OPTS           = -fwrapv
-CPP_STANDARD_OPTS         = -fwrapv
-EMPTY                     = 
-SPACE                     = $(EMPTY) $(EMPTY)
-SPACE_TO_QUESTION         = $(subst $(SPACE),?,$1)
-ESCAPE_SPACES             = $(subst $(SPACE),\ ,$1)
-SUBSTITUTE_ESCAPED_SPACES = $(subst \ ,__<SPACE>__,$1)
-ADD_QUOTES                = $(foreach aPath,$1,"$(aPath)")
-REVERT_SPACES             = $(subst __<SPACE>__,$(SPACE),$1)
-CONVERT_ESCAPED_SPACES_TO_QUOTES = $(call REVERT_SPACES,$(call ADD_QUOTES,$(call SUBSTITUTE_ESCAPED_SPACES,$1)))
+C_STANDARD_OPTS           = 
+CPP_STANDARD_OPTS         = 
 
 ###########################################################################
 ## TOOLCHAIN SPECIFICATIONS
 ###########################################################################
 
-# Toolchain Name:          MinGW64 | gmake (64-bit Windows)
-# Supported Version(s):    8.x
+# Toolchain Name:          ESP32
+# Supported Version(s):    
 # ToolchainInfo Version:   2025b
 # Specification Revision:  1.0
 # 
@@ -56,53 +44,83 @@ CONVERT_ESCAPED_SPACES_TO_QUOTES = $(call REVERT_SPACES,$(call ADD_QUOTES,$(call
 # Macros assumed to be defined elsewhere
 #-------------------------------------------
 
-# C_STANDARD_OPTS
-# CPP_STANDARD_OPTS
-# MINGW_ROOT
-# MINGW_C_STANDARD_OPTS
+# ARDUINO_ROOT
+# ARDUINO_PORT
+# ARDUINO_MCU
+# ARDUINO_BAUD
+# ARDUINO_PROTOCOL
+# ARDUINO_F_CPU
+# ARDUINO_IDE_VERSION
+# ESP_BOARD_NAME
+# ESP_VARIANT_NAME
+# ESP_FLASH_MODE
+# ESP_FLASH_FREQUENCY
+# ESP_FLASH_SIZE
+# ESP_PARTITION_SCHEME
+# ESP_DEFINES
+# ESP_EXTRA_FLAGS
+# ESP_EXTRA_LIBS
 
 #-----------
 # MACROS
 #-----------
 
-WARN_FLAGS            = -Wall -W -Wwrite-strings -Winline -Wstrict-prototypes -Wnested-externs -Wpointer-arith -Wcast-align -Wno-stringop-overflow
-WARN_FLAGS_MAX        = $(WARN_FLAGS) -Wcast-qual -Wshadow
-CPP_WARN_FLAGS        = -Wall -W -Wwrite-strings -Winline -Wpointer-arith -Wcast-align -Wno-stringop-overflow
-CPP_WARN_FLAGS_MAX    = $(CPP_WARN_FLAGS) -Wcast-qual -Wshadow
-MW_EXTERNLIB_DIR      = $(MATLAB_ROOT)/extern/lib/win64/mingw64
-SHELL                 = %SystemRoot%/system32/cmd.exe
+SHELL                    = %SystemRoot%/system32/cmd.exe
+PRODUCT_HEX              = $(RELATIVE_PATH_TO_ANCHOR)/$(PRODUCT_NAME).hex
+PRODUCT_BIN              = $(RELATIVE_PATH_TO_ANCHOR)/$(PRODUCT_NAME).bin
+PRODUCT_MAP              = $(RELATIVE_PATH_TO_ANCHOR)/$(PRODUCT_NAME).map
+PRODUCT_PARTITION_BIN    = $(RELATIVE_PATH_TO_ANCHOR)/$(PRODUCT_NAME).partitions.bin
+PRODUCT_BOOTLOADER_BIN   = $(RELATIVE_PATH_TO_ANCHOR)/$(PRODUCT_NAME).bootloader.bin
+ARDUINO_XTENSA_TOOLS     = $(ARDUINO_ESP32_ROOT)/tools/xtensa-esp32-elf-gcc/$(ESP32_GCC_VERSION)/bin
+ARDUINO_ESP32_TOOLS      = $(ARDUINO_ESP32_ROOT)/hardware/esp32/$(ESP32_LIB_VERSION)/tools
+ARDUINO_ESP32_SDK        = $(ARDUINO_ESP32_TOOLS)/sdk/esp32
+ELF2BIN_OPTIONS          =  elf2image --flash_mode $(ESP_FLASH_MODE) --flash_freq $(ESP_FLASH_FREQUENCY) --flash_size $(ESP_FLASH_SIZE) --elf-sha256-offset 0xb0 
+BOOTLOADER_IMAGE_OPTIONS =  elf2image --flash_mode $(ESP_FLASH_MODE) --flash_freq $(ESP_FLASH_FREQUENCY) --flash_size $(ESP_FLASH_SIZE) 
 
 TOOLCHAIN_SRCS = 
 TOOLCHAIN_INCS = 
-TOOLCHAIN_LIBS = -lws2_32
+TOOLCHAIN_LIBS = -Wl,--start-group @"$(ARDUINO_CODEGEN_FOLDER)/esp32linkerlibs.txt"  $(ESP_EXTRA_LIBS) -Wl,--end-group -Wl,-EL
 
 #------------------------
 # BUILD TOOL COMMANDS
 #------------------------
 
-# C Compiler: GNU C Compiler
-CC_PATH = $(MINGW_ROOT)
-CC = "$(CC_PATH)/gcc"
+# Assembler: ESP32 Assembler
+AS_PATH = $(ARDUINO_XTENSA_TOOLS)
+AS = "$(AS_PATH)/xtensa-esp32-elf-gcc"
 
-# Linker: GNU Linker
-LD_PATH = $(MINGW_ROOT)
-LD = "$(LD_PATH)/g++"
+# C Compiler: ESP32 C Compiler
+CC_PATH = $(ARDUINO_XTENSA_TOOLS)
+CC = "$(CC_PATH)/xtensa-esp32-elf-gcc"
 
-# C++ Compiler: GNU C++ Compiler
-CPP_PATH = $(MINGW_ROOT)
-CPP = "$(CPP_PATH)/g++"
+# Linker: ESP32 Linker
+LD_PATH = $(ARDUINO_XTENSA_TOOLS)
+LD = "$(LD_PATH)/xtensa-esp32-elf-g++"
 
-# C++ Linker: GNU C++ Linker
-CPP_LD_PATH = $(MINGW_ROOT)
-CPP_LD = "$(CPP_LD_PATH)/g++"
+# C++ Compiler: ESP32 C++ Compiler
+CPP_PATH = $(ARDUINO_XTENSA_TOOLS)
+CPP = "$(CPP_PATH)/xtensa-esp32-elf-g++"
 
-# Archiver: GNU Archiver
-AR_PATH = $(MINGW_ROOT)
-AR = "$(AR_PATH)/ar"
+# C++ Linker: ESP32 C++ Linker
+CPP_LD_PATH = $(ARDUINO_XTENSA_TOOLS)
+CPP_LD = "$(CPP_LD_PATH)/xtensa-esp32-elf-g++"
+
+# Archiver: ESP32 Archiver
+AR_PATH = $(ARDUINO_XTENSA_TOOLS)
+AR = "$(AR_PATH)/xtensa-esp32-elf-ar"
 
 # MEX Tool: MEX Tool
 MEX_PATH = $(MATLAB_ARCH_BIN)
 MEX = "$(MEX_PATH)/mex"
+
+# Binary Converter: Binary Converter
+ESPTOOL = $(ARDUINO_ESP32_ROOT)/tools/esptool_py/$(ESP32_FLASHTOOL_VERSION)/esptool.exe
+
+# Partition Generator: Partition Generator
+GENPART = $(ARDUINO_ESP32_TOOLS)/gen_esp32part.exe
+
+# Create Bootloader Image: Create Bootloader Image
+ESPTOOL = $(ARDUINO_ESP32_ROOT)/tools/esptool_py/$(ESP32_FLASHTOOL_VERSION)/esptool.exe
 
 # Download: Download
 DOWNLOAD =
@@ -110,15 +128,17 @@ DOWNLOAD =
 # Execute: Execute
 EXECUTE = $(PRODUCT)
 
-# Builder: GMAKE Utility
-MAKE_PATH = $(MINGW_ROOT)
-MAKE = "$(MAKE_PATH)/mingw32-make.exe"
+# Builder: Make Tool
+MAKE_PATH = %MATLAB%\bin\win64
+MAKE = "$(MAKE_PATH)/gmake"
 
 
 #-------------------------
 # Directives/Utilities
 #-------------------------
 
+ASDEBUG             = -g
+AS_OUTPUT_FLAG      = -o
 CDEBUG              = -g
 C_OUTPUT_FLAG       = -o
 LDDEBUG             = -g
@@ -130,33 +150,74 @@ OUTPUT_FLAG         = -o
 ARDEBUG             =
 STATICLIB_OUTPUT_FLAG =
 MEX_DEBUG           = -g
-RM                  = @del
-ECHO                = @echo
-MV                  = @move
+RM                  =
+ECHO                = echo
+MV                  =
 RUN                 =
 
-#----------------------------------------
-# "Faster Builds" Build Configuration
-#----------------------------------------
+#--------------------------------------
+# "Faster Runs" Build Configuration
+#--------------------------------------
 
-ARFLAGS              = ruvs
-CFLAGS               = -c $(MINGW_C_STANDARD_OPTS) -m64 \
-                       -O0
-CPPFLAGS             = -c $(CPP_STANDARD_OPTS) -m64 \
-                       -O0
-CPP_LDFLAGS          =  -static -m64
-CPP_SHAREDLIB_LDFLAGS  = -shared -Wl,--no-undefined \
-                         -Wl,--out-implib,$(basename $(PRODUCT)).lib
+ARFLAGS              = cr
+ASFLAGS              = -MMD -MP -MF"$(@:%.o=%.dep)" -MT"$@"  \
+                       -Wall \
+                       -x assembler-with-cpp \
+                       $(ASFLAGS_ADDITIONAL) \
+                       $(DEFINES) \
+                       $(INCLUDES) \
+                       -c \
+                       $(ESP_DEFINES) $(ESP_EXTRA_FLAGS)
+ESPTOOLFLAGS_BIN     = --chip esp32 $(ELF2BIN_OPTIONS) -o $(PRODUCT_BIN)  $(PRODUCT)
+CFLAGS               = -mlongcalls -Wno-frame-address -ffunction-sections -fdata-sections -Wno-error=unused-function -Wno-error=unused-variable -Wno-error=deprecated-declarations -Wno-unused-parameter -Wno-sign-compare -ggdb -freorder-blocks -Wwrite-strings -fstack-protector -fstrict-volatile-bitfields -Wno-error=unused-but-set-variable -fno-jump-tables -fno-tree-switch-conversion -std=gnu99 -Wno-old-style-declaration -MMD -c -w \
+                       -DF_CPU=$(ARDUINO_F_CPU) -DARDUINO=$(ARDUINO_IDE_VERSION) -DARDUINO_$(ESP_BOARD_NAME)  \
+                       -DARDUINO_ARCH_ESP32 "-DARDUINO_BOARD=\"$(ESP_BOARD_NAME)\"" "-DARDUINO_VARIANT=\"$(ESP_VARIANT_NAME)\"" -DARDUINO_PARTITION_$(ESP_PARTITION_SCHEME) -DESP32 -DCORE_DEBUG_LEVEL=0  \
+                       -DARDUINO_RUNNING_CORE=1 -DARDUINO_EVENT_RUNNING_CORE=1 -DARDUINO_USB_CDC_ON_BOOT=0 @"$(ARDUINO_CODEGEN_FOLDER)/esp32sdkincludes.txt" \
+                       -Os \
+                       $(ESP_DEFINES) $(ESP_EXTRA_FLAGS)
+CPPFLAGS             = -mlongcalls -Wno-frame-address -ffunction-sections -fdata-sections -Wno-error=unused-function -Wno-error=unused-variable -Wno-error=deprecated-declarations -Wno-unused-parameter -Wno-sign-compare -ggdb -freorder-blocks -Wwrite-strings -fstack-protector -fstrict-volatile-bitfields -Wno-error=unused-but-set-variable -fno-jump-tables -fno-tree-switch-conversion -std=gnu++11 -fexceptions -fno-rtti -MMD -c -w \
+                       -DF_CPU=$(ARDUINO_F_CPU) -DARDUINO=$(ARDUINO_IDE_VERSION) -DARDUINO_$(ESP_BOARD_NAME)  \
+                       -DARDUINO_ARCH_ESP32 "-DARDUINO_BOARD=\"$(ESP_BOARD_NAME)\"" "-DARDUINO_VARIANT=\"$(ESP_VARIANT_NAME)\"" -DARDUINO_PARTITION_$(ESP_PARTITION_SCHEME) -DESP32 -DCORE_DEBUG_LEVEL=0  \
+                       -DARDUINO_RUNNING_CORE=1 -DARDUINO_EVENT_RUNNING_CORE=1 -DARDUINO_USB_CDC_ON_BOOT=0 @"$(ARDUINO_CODEGEN_FOLDER)/esp32sdkincludes.txt" \
+                       -Os \
+                       $(ESP_DEFINES) $(ESP_EXTRA_FLAGS)
+CPP_LDFLAGS          = "-Wl,--Map=$(PRODUCT_MAP)"  \
+                       "-L$(ARDUINO_ESP32_SDK)/lib" "-L$(ARDUINO_ESP32_SDK)/ld" "-L$(ARDUINO_ESP32_SDK)/qio_qspi" \
+                       -T esp32.rom.redefined.ld -T memory.ld -T sections.ld -T esp32.rom.ld -T esp32.rom.api.ld -T esp32.rom.libgcc.ld -T esp32.rom.newlib-data.ld  \
+                       -T esp32.rom.syscalls.ld -T esp32.peripherals.ld   \
+                       -mlongcalls -Wno-frame-address -Wl,--cref -Wl,--gc-sections  \
+                       -fno-rtti -fno-lto -Wl,--wrap=esp_log_write -Wl,--wrap=esp_log_writev  \
+                       -Wl,--wrap=log_printf -u ld_include_hli_vectors_bt  \
+                       -u _Z5setupv -u _Z4loopv -u esp_app_desc -u pthread_include_pthread_impl -u pthread_include_pthread_cond_impl  \
+                       -u pthread_include_pthread_local_storage_impl -u pthread_include_pthread_rwlock_impl -u include_esp_phy_override  \
+                       -u ld_include_highint_hdl -u start_app -u start_app_other_cores -u __ubsan_include -Wl,--wrap=longjmp -u __assert_func -u vfs_include_syscalls_impl  \
+                       -Wl,--undefined=uxTopUsedPriority -u app_main -u newlib_include_heap_impl -u newlib_include_syscalls_impl -u newlib_include_pthread_impl  \
+                       -u newlib_include_assert_impl -u __cxa_guard_dummy -DESP32 -DCORE_DEBUG_LEVEL=0 -DARDUINO_RUNNING_CORE=1 -DARDUINO_EVENT_RUNNING_CORE=1 -DARDUINO_USB_CDC_ON_BOOT=0  \
+                       $(ESP_DEFINES) $(ESP_EXTRA_FLAGS)
+CPP_SHAREDLIB_LDFLAGS  =
+DEF                  = --chip esp32 $(BOOTLOADER_IMAGE_OPTIONS) -o $(PRODUCT_BOOTLOADER_BIN)  $(ARDUINO_ESP32_SDK)/bin/bootloader_qio_80m.elf
 DOWNLOAD_FLAGS       =
 EXECUTE_FLAGS        =
-LDFLAGS              =  -static -m64
+LDFLAGS              = "-Wl,--Map=$(PRODUCT_MAP)"  \
+                       "-L$(ARDUINO_ESP32_SDK)/lib" "-L$(ARDUINO_ESP32_SDK)/ld" "-L$(ARDUINO_ESP32_SDK)/qio_qspi" \
+                       -T esp32.rom.redefined.ld -T memory.ld -T sections.ld -T esp32.rom.ld -T esp32.rom.api.ld -T esp32.rom.libgcc.ld -T esp32.rom.newlib-data.ld  \
+                       -T esp32.rom.syscalls.ld -T esp32.peripherals.ld   \
+                       -mlongcalls -Wno-frame-address -Wl,--cref -Wl,--gc-sections  \
+                       -fno-rtti -fno-lto -Wl,--wrap=esp_log_write -Wl,--wrap=esp_log_writev  \
+                       -Wl,--wrap=log_printf -u ld_include_hli_vectors_bt  \
+                       -u _Z5setupv -u _Z4loopv -u esp_app_desc -u pthread_include_pthread_impl -u pthread_include_pthread_cond_impl  \
+                       -u pthread_include_pthread_local_storage_impl -u pthread_include_pthread_rwlock_impl -u include_esp_phy_override  \
+                       -u ld_include_highint_hdl -u start_app -u start_app_other_cores -u __ubsan_include -Wl,--wrap=longjmp -u __assert_func -u vfs_include_syscalls_impl  \
+                       -Wl,--undefined=uxTopUsedPriority -u app_main -u newlib_include_heap_impl -u newlib_include_syscalls_impl -u newlib_include_pthread_impl  \
+                       -u newlib_include_assert_impl -u __cxa_guard_dummy -DESP32 -DCORE_DEBUG_LEVEL=0 -DARDUINO_RUNNING_CORE=1 -DARDUINO_EVENT_RUNNING_CORE=1 -DARDUINO_USB_CDC_ON_BOOT=0  \
+                       $(ESP_DEFINES) $(ESP_EXTRA_FLAGS)
 MEX_CPPFLAGS         =
 MEX_CPPLDFLAGS       =
 MEX_CFLAGS           =
 MEX_LDFLAGS          =
-MAKE_FLAGS           = -j $(MAX_MAKE_JOBS) -l $(MAX_MAKE_LOAD_AVG) -Oline -f $(MAKEFILE)
-SHAREDLIB_LDFLAGS    = -shared -Wl,--no-undefined \
-                       -Wl,--out-implib,$(basename $(PRODUCT)).lib
+MAKE_FLAGS           = -f $(MAKEFILE)
+GENPARTFLAGS_HEX     = -q  $(START_DIR)/$(PRODUCT_NAME)_ert_rtw/partitions.csv $(PRODUCT_PARTITION_BIN)
+SHAREDLIB_LDFLAGS    =
 
 
 
@@ -164,7 +225,7 @@ SHAREDLIB_LDFLAGS    = -shared -Wl,--no-undefined \
 ## OUTPUT INFO
 ###########################################################################
 
-PRODUCT = $(RELATIVE_PATH_TO_ANCHOR)/HevP2PowertrainController.exe
+PRODUCT = $(RELATIVE_PATH_TO_ANCHOR)/HevP2PowertrainController.elf
 PRODUCT_TYPE = "executable"
 BUILD_TYPE = "Top-Level Standalone Executable"
 
@@ -172,7 +233,7 @@ BUILD_TYPE = "Top-Level Standalone Executable"
 ## INCLUDE PATHS
 ###########################################################################
 
-INCLUDES_BUILDINFO = 
+INCLUDES_BUILDINFO = -I$(START_DIR) -I$(START_DIR)/HevP2PowertrainController_ert_rtw -I$(MATLAB_ROOT)/extern/include -I$(MATLAB_ROOT)/simulink/include -I$(MATLAB_ROOT)/rtw/c/src -I$(MATLAB_ROOT)/rtw/c/src/ext_mode/common -I$(MATLAB_ROOT)/rtw/c/ert
 
 INCLUDES = $(INCLUDES_BUILDINFO)
 
@@ -191,9 +252,9 @@ DEFINES = $(DEFINES_BUILD_ARGS) $(DEFINES_CUSTOM) $(DEFINES_OPTS) $(DEFINES_STAN
 ## SOURCE FILES
 ###########################################################################
 
-SRCS = "$(START_DIR)/HevP2PowertrainController_ert_rtw/HevP2PowertrainController.c" "$(START_DIR)/HevP2PowertrainController_ert_rtw/HevP2PowertrainController_data.c"
+SRCS = $(START_DIR)/HevP2PowertrainController_ert_rtw/HevP2PowertrainController.c $(START_DIR)/HevP2PowertrainController_ert_rtw/HevP2PowertrainController_data.c
 
-MAIN_SRC = "$(START_DIR)/HevP2PowertrainController_ert_rtw/ert_main.c"
+MAIN_SRC = $(MATLAB_ROOT)/rtw/c/src/common/rt_main.c
 
 ALL_SRCS = $(SRCS) $(MAIN_SRC)
 
@@ -201,9 +262,9 @@ ALL_SRCS = $(SRCS) $(MAIN_SRC)
 ## OBJECTS
 ###########################################################################
 
-OBJS = HevP2PowertrainController.obj HevP2PowertrainController_data.obj
+OBJS = HevP2PowertrainController.o HevP2PowertrainController_data.o
 
-MAIN_OBJ = ert_main.obj
+MAIN_OBJ = rt_main.o
 
 ALL_OBJS = $(OBJS) $(MAIN_OBJ)
 
@@ -233,72 +294,76 @@ SYSTEM_LIBS =
 # C Compiler
 #---------------
 
-CFLAGS_TFL = -msse2 -fno-predictive-commoning
-CFLAGS_BASIC = $(DEFINES) $(INCLUDES) @$(COMPILER_COMMAND_FILE)
+CFLAGS_BASIC = $(DEFINES) $(INCLUDES)
 
-CFLAGS += $(CFLAGS_TFL) $(CFLAGS_BASIC)
+CFLAGS += $(CFLAGS_BASIC)
 
 #-----------------
 # C++ Compiler
 #-----------------
 
-CPPFLAGS_TFL = -msse2 -fno-predictive-commoning
-CPPFLAGS_BASIC = $(DEFINES) $(INCLUDES) @$(COMPILER_COMMAND_FILE)
+CPPFLAGS_BASIC = $(DEFINES) $(INCLUDES)
 
-CPPFLAGS += $(CPPFLAGS_TFL) $(CPPFLAGS_BASIC)
-
-#---------------------
-# MEX C++ Compiler
-#---------------------
-
-MEX_CPP_Compiler_BASIC =  @$(COMPILER_COMMAND_FILE)
-
-MEX_CPPFLAGS += $(MEX_CPP_Compiler_BASIC)
-
-#-----------------
-# MEX Compiler
-#-----------------
-
-MEX_Compiler_BASIC =  @$(COMPILER_COMMAND_FILE)
-
-MEX_CFLAGS += $(MEX_Compiler_BASIC)
+CPPFLAGS += $(CPPFLAGS_BASIC)
 
 ###########################################################################
 ## INLINED COMMANDS
 ###########################################################################
 
 
-MINGW_C_STANDARD_OPTS = $(C_STANDARD_OPTS)
+DERIVED_SRCS = $(subst .o,.dep,$(OBJS))
+
+build:
+
+%.dep:
+
+
+
+-include arduino_macros.mk
+-include codertarget_assembly_flags.mk
+-include *.dep
 
 
 ###########################################################################
 ## PHONY TARGETS
 ###########################################################################
 
-.PHONY : all build buildobj clean info prebuild download execute
+.PHONY : all build buildobj clean info prebuild postbuild download execute
 
 
-all : build
-	@echo "### Successfully generated all binary outputs."
+all : build postbuild
+	echo "### Successfully generated all binary outputs."
 
 
 build : prebuild $(PRODUCT)
 
 
 buildobj : prebuild $(OBJS) $(PREBUILT_OBJS)
-	@echo "### Successfully generated all binary outputs."
+	echo "### Successfully generated all binary outputs."
 
 
 prebuild : 
 
 
-download : $(PRODUCT)
+postbuild : $(PRODUCT)
+	echo "### Invoking postbuild tool "Binary Converter" ..."
+	$(ESPTOOL) $(ESPTOOLFLAGS_BIN)
+	echo "### Done invoking postbuild tool."
+	echo "### Invoking postbuild tool "Partition Generator" ..."
+	$(GENPART) $(GENPARTFLAGS_HEX)
+	echo "### Done invoking postbuild tool."
+	echo "### Invoking postbuild tool "Create Bootloader Image" ..."
+	$(ESPTOOL) $(DEF)
+	echo "### Done invoking postbuild tool."
+
+
+download : postbuild
 
 
 execute : download
-	@echo "### Invoking postbuild tool "Execute" ..."
+	echo "### Invoking postbuild tool "Execute" ..."
 	$(EXECUTE) $(EXECUTE_FLAGS)
-	@echo "### Done invoking postbuild tool."
+	echo "### Done invoking postbuild tool."
 
 
 ###########################################################################
@@ -310,9 +375,9 @@ execute : download
 #-------------------------------------------
 
 $(PRODUCT) : $(OBJS) $(PREBUILT_OBJS) $(MAIN_OBJ)
-	@echo "### Creating standalone executable "$(PRODUCT)" ..."
-	$(LD) $(LDFLAGS) -o $(PRODUCT) @$(CMD_FILE) $(SYSTEM_LIBS) $(TOOLCHAIN_LIBS)
-	@echo "### Created: $(PRODUCT)"
+	echo "### Creating standalone executable "$(PRODUCT)" ..."
+	$(LD) $(LDFLAGS) -o $(PRODUCT) $(subst /,\,$(OBJS)) $(subst /,\,$(MAIN_OBJ)) $(subst /,\,$(SYSTEM_LIBS)) $(subst /,\,$(TOOLCHAIN_LIBS))
+	echo "### Created: $(PRODUCT)"
 
 
 ###########################################################################
@@ -323,247 +388,135 @@ $(PRODUCT) : $(OBJS) $(PREBUILT_OBJS) $(MAIN_OBJ)
 # SOURCE-TO-OBJECT
 #---------------------
 
-%.obj : %.c
-	$(CC) $(CFLAGS) -o "$@" "$<"
+%.o : %.c
+	$(CC) $(CFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : %.cpp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : %.s
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : %.cc
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : %.S
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : %.cp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.o : %.cpp
+	$(CPP) $(CPPFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : %.cxx
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.o : $(RELATIVE_PATH_TO_ANCHOR)/%.c
+	$(CC) $(CFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : %.CPP
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(RELATIVE_PATH_TO_ANCHOR)/%.s
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : %.c++
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(RELATIVE_PATH_TO_ANCHOR)/%.S
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : %.C
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.o : $(RELATIVE_PATH_TO_ANCHOR)/%.cpp
+	$(CPP) $(CPPFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(RELATIVE_PATH_TO_ANCHOR)/%.c
-	$(CC) $(CFLAGS) -o "$@" "$<"
+%.o : $(START_DIR)/%.c
+	$(CC) $(CFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(RELATIVE_PATH_TO_ANCHOR)/%.cpp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(START_DIR)/%.s
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(RELATIVE_PATH_TO_ANCHOR)/%.cc
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(START_DIR)/%.S
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(RELATIVE_PATH_TO_ANCHOR)/%.cp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.o : $(START_DIR)/%.cpp
+	$(CPP) $(CPPFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(RELATIVE_PATH_TO_ANCHOR)/%.cxx
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.o : $(START_DIR)/HevP2PowertrainController_ert_rtw/%.c
+	$(CC) $(CFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(RELATIVE_PATH_TO_ANCHOR)/%.CPP
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(START_DIR)/HevP2PowertrainController_ert_rtw/%.s
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(RELATIVE_PATH_TO_ANCHOR)/%.c++
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(START_DIR)/HevP2PowertrainController_ert_rtw/%.S
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(RELATIVE_PATH_TO_ANCHOR)/%.C
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.o : $(START_DIR)/HevP2PowertrainController_ert_rtw/%.cpp
+	$(CPP) $(CPPFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/%.c
-	$(CC) $(CFLAGS) -o "$@" "$<"
+%.o : $(MATLAB_ROOT)/rtw/c/src/%.c
+	$(CC) $(CFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/%.cpp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(MATLAB_ROOT)/rtw/c/src/%.s
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/%.cc
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(MATLAB_ROOT)/rtw/c/src/%.S
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/%.cp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.o : $(MATLAB_ROOT)/rtw/c/src/%.cpp
+	$(CPP) $(CPPFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/%.cxx
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.o : $(MATLAB_ROOT)/simulink/src/%.c
+	$(CC) $(CFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/%.CPP
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(MATLAB_ROOT)/simulink/src/%.s
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/%.c++
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(MATLAB_ROOT)/simulink/src/%.S
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/%.C
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.o : $(MATLAB_ROOT)/simulink/src/%.cpp
+	$(CPP) $(CPPFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/HevP2PowertrainController_ert_rtw/%.c
-	$(CC) $(CFLAGS) -o "$@" "$<"
+%.o : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.c
+	$(CC) $(CFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/HevP2PowertrainController_ert_rtw/%.cpp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.s
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/HevP2PowertrainController_ert_rtw/%.cc
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.S.o : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.S
+	$(AS) $(ASFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/HevP2PowertrainController_ert_rtw/%.cp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+%.o : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.cpp
+	$(CPP) $(CPPFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/HevP2PowertrainController_ert_rtw/%.cxx
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+HevP2PowertrainController.o : $(START_DIR)/HevP2PowertrainController_ert_rtw/HevP2PowertrainController.c
+	$(CC) $(CFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/HevP2PowertrainController_ert_rtw/%.CPP
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+HevP2PowertrainController_data.o : $(START_DIR)/HevP2PowertrainController_ert_rtw/HevP2PowertrainController_data.c
+	$(CC) $(CFLAGS) -o "$@" $(subst /,\,"$<")
 
 
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/HevP2PowertrainController_ert_rtw/%.c++
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(call SPACE_TO_QUESTION,$(START_DIR))/HevP2PowertrainController_ert_rtw/%.C
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/rtw/c/src/%.c
-	$(CC) $(CFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/rtw/c/src/%.cpp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/rtw/c/src/%.cc
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/rtw/c/src/%.cp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/rtw/c/src/%.cxx
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/rtw/c/src/%.CPP
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/rtw/c/src/%.c++
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/rtw/c/src/%.C
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/simulink/src/%.c
-	$(CC) $(CFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/simulink/src/%.cpp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/simulink/src/%.cc
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/simulink/src/%.cp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/simulink/src/%.cxx
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/simulink/src/%.CPP
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/simulink/src/%.c++
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/simulink/src/%.C
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.c
-	$(CC) $(CFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.cpp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.cc
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.cp
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.cxx
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.CPP
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.c++
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-%.obj : $(MATLAB_ROOT)/toolbox/simulink/blocks/src/%.C
-	$(CPP) $(CPPFLAGS) -o "$@" "$<"
-
-
-HevP2PowertrainController.obj : $(call ESCAPE_SPACES,$(START_DIR))/HevP2PowertrainController_ert_rtw/HevP2PowertrainController.c
-	$(CC) $(CFLAGS) -o "$@" "$<"
-
-
-HevP2PowertrainController_data.obj : $(call ESCAPE_SPACES,$(START_DIR))/HevP2PowertrainController_ert_rtw/HevP2PowertrainController_data.c
-	$(CC) $(CFLAGS) -o "$@" "$<"
-
-
-ert_main.obj : $(call ESCAPE_SPACES,$(START_DIR))/HevP2PowertrainController_ert_rtw/ert_main.c
-	$(CC) $(CFLAGS) -o "$@" "$<"
+rt_main.o : $(MATLAB_ROOT)/rtw/c/src/common/rt_main.c
+	$(CC) $(CFLAGS) -o "$@" $(subst /,\,"$<")
 
 
 ###########################################################################
 ## DEPENDENCIES
 ###########################################################################
 
-$(ALL_OBJS) : rtw_proj.tmw $(COMPILER_COMMAND_FILE) $(MAKEFILE)
+$(ALL_OBJS) : rtw_proj.tmw $(MAKEFILE)
 
 
 ###########################################################################
@@ -571,37 +524,42 @@ $(ALL_OBJS) : rtw_proj.tmw $(COMPILER_COMMAND_FILE) $(MAKEFILE)
 ###########################################################################
 
 info : 
-	@echo "### PRODUCT = $(PRODUCT)"
-	@echo "### PRODUCT_TYPE = $(PRODUCT_TYPE)"
-	@echo "### BUILD_TYPE = $(BUILD_TYPE)"
-	@echo "### INCLUDES = $(INCLUDES)"
-	@echo "### DEFINES = $(DEFINES)"
-	@echo "### ALL_SRCS = $(ALL_SRCS)"
-	@echo "### ALL_OBJS = $(ALL_OBJS)"
-	@echo "### LIBS = $(LIBS)"
-	@echo "### MODELREF_LIBS = $(MODELREF_LIBS)"
-	@echo "### SYSTEM_LIBS = $(SYSTEM_LIBS)"
-	@echo "### TOOLCHAIN_LIBS = $(TOOLCHAIN_LIBS)"
-	@echo "### CFLAGS = $(CFLAGS)"
-	@echo "### LDFLAGS = $(LDFLAGS)"
-	@echo "### SHAREDLIB_LDFLAGS = $(SHAREDLIB_LDFLAGS)"
-	@echo "### CPPFLAGS = $(CPPFLAGS)"
-	@echo "### CPP_LDFLAGS = $(CPP_LDFLAGS)"
-	@echo "### CPP_SHAREDLIB_LDFLAGS = $(CPP_SHAREDLIB_LDFLAGS)"
-	@echo "### ARFLAGS = $(ARFLAGS)"
-	@echo "### MEX_CFLAGS = $(MEX_CFLAGS)"
-	@echo "### MEX_CPPFLAGS = $(MEX_CPPFLAGS)"
-	@echo "### MEX_LDFLAGS = $(MEX_LDFLAGS)"
-	@echo "### MEX_CPPLDFLAGS = $(MEX_CPPLDFLAGS)"
-	@echo "### DOWNLOAD_FLAGS = $(DOWNLOAD_FLAGS)"
-	@echo "### EXECUTE_FLAGS = $(EXECUTE_FLAGS)"
-	@echo "### MAKE_FLAGS = $(MAKE_FLAGS)"
+	echo "### PRODUCT = $(PRODUCT)"
+	echo "### PRODUCT_TYPE = $(PRODUCT_TYPE)"
+	echo "### BUILD_TYPE = $(BUILD_TYPE)"
+	echo "### INCLUDES = $(INCLUDES)"
+	echo "### DEFINES = $(DEFINES)"
+	echo "### ALL_SRCS = $(ALL_SRCS)"
+	echo "### ALL_OBJS = $(ALL_OBJS)"
+	echo "### LIBS = $(LIBS)"
+	echo "### MODELREF_LIBS = $(MODELREF_LIBS)"
+	echo "### SYSTEM_LIBS = $(SYSTEM_LIBS)"
+	echo "### TOOLCHAIN_LIBS = $(TOOLCHAIN_LIBS)"
+	echo "### ASFLAGS = $(ASFLAGS)"
+	echo "### CFLAGS = $(CFLAGS)"
+	echo "### LDFLAGS = $(LDFLAGS)"
+	echo "### SHAREDLIB_LDFLAGS = $(SHAREDLIB_LDFLAGS)"
+	echo "### CPPFLAGS = $(CPPFLAGS)"
+	echo "### CPP_LDFLAGS = $(CPP_LDFLAGS)"
+	echo "### CPP_SHAREDLIB_LDFLAGS = $(CPP_SHAREDLIB_LDFLAGS)"
+	echo "### ARFLAGS = $(ARFLAGS)"
+	echo "### MEX_CFLAGS = $(MEX_CFLAGS)"
+	echo "### MEX_CPPFLAGS = $(MEX_CPPFLAGS)"
+	echo "### MEX_LDFLAGS = $(MEX_LDFLAGS)"
+	echo "### MEX_CPPLDFLAGS = $(MEX_CPPLDFLAGS)"
+	echo "### ESPTOOLFLAGS_BIN = $(ESPTOOLFLAGS_BIN)"
+	echo "### GENPARTFLAGS_HEX = $(GENPARTFLAGS_HEX)"
+	echo "### DEF = $(DEF)"
+	echo "### DOWNLOAD_FLAGS = $(DOWNLOAD_FLAGS)"
+	echo "### EXECUTE_FLAGS = $(EXECUTE_FLAGS)"
+	echo "### MAKE_FLAGS = $(MAKE_FLAGS)"
 
 
 clean : 
 	$(ECHO) "### Deleting all derived files ..."
-	$(RM) $(subst /,\,$(PRODUCT))
-	$(RM) $(subst /,\,$(ALL_OBJS))
+	$(RM) $(PRODUCT)
+	$(RM) $(ALL_OBJS)
+	$(RM) *.dep
 	$(ECHO) "### Deleted all derived files."
 
 

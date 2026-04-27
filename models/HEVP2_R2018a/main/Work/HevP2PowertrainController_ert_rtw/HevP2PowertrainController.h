@@ -7,14 +7,12 @@
  *
  * Code generated for Simulink model 'HevP2PowertrainController'.
  *
- * Model version                  : 16.1
+ * Model version                  : 16.6
  * Simulink Coder version         : 25.2 (R2025b) 28-Jul-2025
- * C/C++ source code generated on : Thu Apr 16 13:48:25 2026
+ * C/C++ source code generated on : Sat Apr 25 12:11:57 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: RISC-V->RV32I
- * Emulation hardware selection:
- *    Differs from embedded hardware (MATLAB Host)
  * Code generation objectives:
  *    1. Execution efficiency
  *    2. RAM efficiency
@@ -36,6 +34,8 @@
 #ifndef rtmSetErrorStatus
 #define rtmSetErrorStatus(rtm, val)    ((rtm)->errorStatus = (val))
 #endif
+
+#define HevP2PowertrainController_M    (rtM)
 
 /* Forward declaration for rtModel */
 typedef struct tag_RTM RT_MODEL;
@@ -93,8 +93,19 @@ typedef struct {
   real_T FilterMotSpdtau01s_states;    /* '<S1>/Filter MotSpd - tau 0.1s' */
   real_T EngStarted;                   /* '<Root>/P2 Supervisory Control' */
   real_T CloseCltch;                   /* '<Root>/P2 Supervisory Control' */
+  real_T Gain;                         /* '<S4>/Gain' */
+  real_T rads_to_rpm;                  /* '<S15>/rads_to_rpm' */
+  real_T Product_a;
+  real_T Product1;
+  real_T PwrCmd;
+  real_T ChrgPwr;
+  real_T OpMode;
+  real_T Relay;
+  real_T rpm_to_rads;
+  int32_T i;
   uint32_T previousTicks;              /* '<S148>/Timer' */
   uint32_T previousTicks_o;            /* '<S147>/Timer' */
+  uint32_T elapsedTicks_m;
   uint8_T is_active_c2_HevP2PowertrainController;/* '<Root>/P2 Supervisory Control' */
   uint8_T is_Operating_Modes;          /* '<Root>/P2 Supervisory Control' */
   uint8_T is_Driving;                  /* '<Root>/P2 Supervisory Control' */
@@ -113,6 +124,9 @@ typedef struct {
   uint8_T is_c1_HevP2PowertrainController;/* '<S147>/Timer' */
   uint8_T temporalCounter_i1_e;        /* '<S147>/Timer' */
   boolean_T UnitDelay_DSTATE;          /* '<S151>/Unit Delay' */
+  boolean_T RelationalOperator1;       /* '<S147>/Relational Operator1' */
+  boolean_T LogicalOperator;
+  boolean_T Compare;
 } DW;
 
 /* Constant parameters (default storage) */

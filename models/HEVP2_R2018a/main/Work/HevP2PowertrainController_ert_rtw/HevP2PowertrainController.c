@@ -7,14 +7,12 @@
  *
  * Code generated for Simulink model 'HevP2PowertrainController'.
  *
- * Model version                  : 16.1
+ * Model version                  : 16.6
  * Simulink Coder version         : 25.2 (R2025b) 28-Jul-2025
- * C/C++ source code generated on : Thu Apr 16 13:48:25 2026
+ * C/C++ source code generated on : Sat Apr 25 12:11:57 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: RISC-V->RV32I
- * Emulation hardware selection:
- *    Differs from embedded hardware (MATLAB Host)
  * Code generation objectives:
  *    1. Execution efficiency
  *    2. RAM efficiency
@@ -167,14 +165,38 @@ static real_T rtGetInf(void)
   if (bitsPerReal == 32U) {
     inf = rtGetInfF();
   } else {
-    union {
-      LittleEndianIEEEDouble bitVal;
-      real_T fltVal;
-    } tmpVal;
+    uint16_T one = 1U;
+    enum {
+      LittleEndian,
+      BigEndian
+    } machByteOrder = (*((uint8_T *) &one) == 1U) ? LittleEndian : BigEndian;
+    switch (machByteOrder) {
+     case LittleEndian:
+      {
+        union {
+          LittleEndianIEEEDouble bitVal;
+          real_T fltVal;
+        } tmpVal;
 
-    tmpVal.bitVal.words.wordH = 0x7FF00000U;
-    tmpVal.bitVal.words.wordL = 0x00000000U;
-    inf = tmpVal.fltVal;
+        tmpVal.bitVal.words.wordH = 0x7FF00000U;
+        tmpVal.bitVal.words.wordL = 0x00000000U;
+        inf = tmpVal.fltVal;
+        break;
+      }
+
+     case BigEndian:
+      {
+        union {
+          BigEndianIEEEDouble bitVal;
+          real_T fltVal;
+        } tmpVal;
+
+        tmpVal.bitVal.words.wordH = 0x7FF00000U;
+        tmpVal.bitVal.words.wordL = 0x00000000U;
+        inf = tmpVal.fltVal;
+        break;
+      }
+    }
   }
 
   return inf;
@@ -202,14 +224,38 @@ static real_T rtGetMinusInf(void)
   if (bitsPerReal == 32U) {
     minf = rtGetMinusInfF();
   } else {
-    union {
-      LittleEndianIEEEDouble bitVal;
-      real_T fltVal;
-    } tmpVal;
+    uint16_T one = 1U;
+    enum {
+      LittleEndian,
+      BigEndian
+    } machByteOrder = (*((uint8_T *) &one) == 1U) ? LittleEndian : BigEndian;
+    switch (machByteOrder) {
+     case LittleEndian:
+      {
+        union {
+          LittleEndianIEEEDouble bitVal;
+          real_T fltVal;
+        } tmpVal;
 
-    tmpVal.bitVal.words.wordH = 0xFFF00000U;
-    tmpVal.bitVal.words.wordL = 0x00000000U;
-    minf = tmpVal.fltVal;
+        tmpVal.bitVal.words.wordH = 0xFFF00000U;
+        tmpVal.bitVal.words.wordL = 0x00000000U;
+        minf = tmpVal.fltVal;
+        break;
+      }
+
+     case BigEndian:
+      {
+        union {
+          BigEndianIEEEDouble bitVal;
+          real_T fltVal;
+        } tmpVal;
+
+        tmpVal.bitVal.words.wordH = 0xFFF00000U;
+        tmpVal.bitVal.words.wordL = 0x00000000U;
+        minf = tmpVal.fltVal;
+        break;
+      }
+    }
   }
 
   return minf;
@@ -237,14 +283,38 @@ static real_T rtGetNaN(void)
   if (bitsPerReal == 32U) {
     nan = rtGetNaNF();
   } else {
-    union {
-      LittleEndianIEEEDouble bitVal;
-      real_T fltVal;
-    } tmpVal;
+    uint16_T one = 1U;
+    enum {
+      LittleEndian,
+      BigEndian
+    } machByteOrder = (*((uint8_T *) &one) == 1U) ? LittleEndian : BigEndian;
+    switch (machByteOrder) {
+     case LittleEndian:
+      {
+        union {
+          LittleEndianIEEEDouble bitVal;
+          real_T fltVal;
+        } tmpVal;
 
-    tmpVal.bitVal.words.wordH = 0xFFF80000U;
-    tmpVal.bitVal.words.wordL = 0x00000000U;
-    nan = tmpVal.fltVal;
+        tmpVal.bitVal.words.wordH = 0xFFF80000U;
+        tmpVal.bitVal.words.wordL = 0x00000000U;
+        nan = tmpVal.fltVal;
+        break;
+      }
+
+     case BigEndian:
+      {
+        union {
+          BigEndianIEEEDouble bitVal;
+          real_T fltVal;
+        } tmpVal;
+
+        tmpVal.bitVal.words.wordH = 0x7FFFFFFFU;
+        tmpVal.bitVal.words.wordL = 0xFFFFFFFFU;
+        nan = tmpVal.fltVal;
+        break;
+      }
+    }
   }
 
   return nan;
@@ -258,7 +328,25 @@ static real32_T rtGetNaNF(void)
 {
   IEEESingle nanF = { { 0.0F } };
 
-  nanF.wordL.wordLuint = 0xFFC00000U;
+  uint16_T one = 1U;
+  enum {
+    LittleEndian,
+    BigEndian
+  } machByteOrder = (*((uint8_T *) &one) == 1U) ? LittleEndian : BigEndian;
+  switch (machByteOrder) {
+   case LittleEndian:
+    {
+      nanF.wordL.wordLuint = 0xFFC00000U;
+      break;
+    }
+
+   case BigEndian:
+    {
+      nanF.wordL.wordLuint = 0x7FFFFFFFU;
+      break;
+    }
+  }
+
   return nanF.wordL.wordLreal;
 }
 
@@ -297,15 +385,42 @@ static boolean_T rtIsNaN(real_T value)
   if (bitsPerReal == 32U) {
     result = rtIsNaNF((real32_T)value);
   } else {
-    union {
-      LittleEndianIEEEDouble bitVal;
-      real_T fltVal;
-    } tmpVal;
+    uint16_T one = 1U;
+    enum {
+      LittleEndian,
+      BigEndian
+    } machByteOrder = (*((uint8_T *) &one) == 1U) ? LittleEndian : BigEndian;
+    switch (machByteOrder) {
+     case LittleEndian:
+      {
+        union {
+          LittleEndianIEEEDouble bitVal;
+          real_T fltVal;
+        } tmpVal;
 
-    tmpVal.fltVal = value;
-    result = (boolean_T)((tmpVal.bitVal.words.wordH & 0x7FF00000) == 0x7FF00000 &&
-                         ( (tmpVal.bitVal.words.wordH & 0x000FFFFF) != 0 ||
-                          (tmpVal.bitVal.words.wordL != 0) ));
+        tmpVal.fltVal = value;
+        result = (boolean_T)((tmpVal.bitVal.words.wordH & 0x7FF00000) ==
+                             0x7FF00000 &&
+                             ( (tmpVal.bitVal.words.wordH & 0x000FFFFF) != 0 ||
+                              (tmpVal.bitVal.words.wordL != 0) ));
+        break;
+      }
+
+     case BigEndian:
+      {
+        union {
+          BigEndianIEEEDouble bitVal;
+          real_T fltVal;
+        } tmpVal;
+
+        tmpVal.fltVal = value;
+        result = (boolean_T)((tmpVal.bitVal.words.wordH & 0x7FF00000) ==
+                             0x7FF00000 &&
+                             ( (tmpVal.bitVal.words.wordH & 0x000FFFFF) != 0 ||
+                              (tmpVal.bitVal.words.wordL != 0) ));
+        break;
+      }
+    }
   }
 
   return result;
@@ -1040,8 +1155,6 @@ static real_T Engine_ControlOnPHEVEngPHEV(real_T rtu_EngPwrCmd)
 /* Function for Chart: '<Root>/P2 Supervisory Control' */
 static void Engine_Control(const real_T *EngOnReq, const real_T *OpMode)
 {
-  real_T rpm_to_rads;
-  boolean_T Compare;
   boolean_T guard1;
   guard1 = false;
   switch (rtDW.is_Engine_Control) {
@@ -1232,11 +1345,11 @@ static void Engine_Control(const real_T *EngOnReq, const real_T *OpMode)
              *  Inport: '<Root>/MotSpd'
              */
             Engine_ControlStartingDrivingEngSpdMatchEngMatch(rtM, rtU.MotSpd,
-              rtU.EngSpd, &rtY.EngTrqCmd, &Compare,
+              rtU.EngSpd, &rtY.EngTrqCmd, &rtDW.Compare,
               &rtDW.Engine_ControlStartingDrivingEngSpdMatchEngMatch_n);
 
             /* End of Outputs for SubSystem: '<S6>/Engine_Control.Starting.Driving.EngSpdMatch.EngMatch' */
-            rtDW.CloseCltch = Compare;
+            rtDW.CloseCltch = rtDW.Compare;
           }
           break;
 
@@ -1267,11 +1380,11 @@ static void Engine_Control(const real_T *EngOnReq, const real_T *OpMode)
              *  Inport: '<Root>/MotSpd'
              */
             Engine_ControlStartingDrivingEngSpdMatchEngMatch(rtM, rtU.MotSpd,
-              rtU.EngSpd, &rtY.EngTrqCmd, &Compare,
+              rtU.EngSpd, &rtY.EngTrqCmd, &rtDW.Compare,
               &rtDW.Engine_ControlStartingDrivingEngSpdMatchEngMatch_n);
 
             /* End of Outputs for SubSystem: '<S6>/Engine_Control.Starting.Driving.EngSpdMatch.EngMatch' */
-            rtDW.CloseCltch = Compare;
+            rtDW.CloseCltch = rtDW.Compare;
           } else {
             /* Outport: '<Root>/EngTrqCmd' */
             rtY.EngTrqCmd = 0.0;
@@ -1314,10 +1427,10 @@ static void Engine_Control(const real_T *EngOnReq, const real_T *OpMode)
           /* Outputs for Function Call SubSystem: '<S6>/Engine_Control.On.Stationary_Charging.EngChrg' */
           /* Outport: '<Root>/EngTrqCmd' */
           Engine_ControlOnStationary_ChargingEngChrg(rtDW.EngPwrCmd,
-            &rtY.EngTrqCmd, &rpm_to_rads);
+            &rtY.EngTrqCmd, &rtDW.rpm_to_rads);
 
           /* End of Outputs for SubSystem: '<S6>/Engine_Control.On.Stationary_Charging.EngChrg' */
-          rtDW.EngSpdCmd = rpm_to_rads;
+          rtDW.EngSpdCmd = rtDW.rpm_to_rads;
         } else {
           switch (rtDW.is_Stationary) {
            case IN_LowSOC_Start:
@@ -1405,32 +1518,19 @@ static void Engine_Control(const real_T *EngOnReq, const real_T *OpMode)
 /* Model step function */
 void HevP2PowertrainController_step(void)
 {
-  real_T ChrgPwr;
-  real_T OpMode;
-  real_T Product1;
-  real_T Product_a;
-  real_T PwrCmd;
-  real_T Relay;
-  real_T rtb_Gain;
-  real_T rtb_rads_to_rpm;
-  int32_T tmp;
-  uint32_T elapsedTicks_m;
-  boolean_T LogicalOperator;
-  boolean_T rtb_RelationalOperator1;
-
   /* Gain: '<S4>/Gain' incorporates:
    *  Constant: '<S4>/Trans Gear Ratios'
    *  Inport: '<Root>/TransGear'
    *  MultiPortSwitch: '<S4>/Multiport Switch'
    */
-  rtb_Gain = 3.32 * rtConstP.TransGearRatios_Value[(int32_T)rtU.TransGear];
+  rtDW.Gain = 3.32 * rtConstP.TransGearRatios_Value[(int32_T)rtU.TransGear];
 
   /* Product: '<S2>/Product' incorporates:
    *  Constant: '<S2>/MaxDischrg'
    *  Inport: '<Root>/BattSoc'
    *  Lookup_n-D: '<S2>/DischrgLmt'
    */
-  Product_a = look1_binlca(rtU.SOC, rtConstP.pooled23,
+  rtDW.Product_a = look1_binlca(rtU.SOC, rtConstP.pooled23,
     rtConstP.DischrgLmt_tableData, 10U) * 46000.0;
 
   /* Product: '<S2>/Product1' incorporates:
@@ -1438,13 +1538,13 @@ void HevP2PowertrainController_step(void)
    *  Inport: '<Root>/BattSoc'
    *  Lookup_n-D: '<S2>/ChrgLmt'
    */
-  Product1 = look1_binlca(rtU.SOC, rtConstP.pooled23, rtConstP.pooled24, 10U) *
-    -30000.0;
+  rtDW.Product1 = look1_binlca(rtU.SOC, rtConstP.pooled23, rtConstP.pooled24,
+    10U) * -30000.0;
 
   /* Gain: '<S1>/rads_to_rpm' incorporates:
    *  DiscreteTransferFcn: '<S1>/Filter MotSpd - tau 0.1s'
    */
-  rtb_rads_to_rpm = 0.09516 * rtDW.FilterMotSpdtau01s_states *
+  rtDW.rads_to_rpm = 0.09516 * rtDW.FilterMotSpdtau01s_states *
     9.5492965855137211;
 
   /* Product: '<S1>/Product1' incorporates:
@@ -1454,8 +1554,8 @@ void HevP2PowertrainController_step(void)
    *  Lookup_n-D: '<S1>/OptimalEngineTorque'
    *  Sum: '<S1>/Add'
    */
-  rtb_rads_to_rpm = (look1_binlca(rtb_rads_to_rpm, rtConstP.pooled18,
-    rtConstP.pooled19, 19U) + look1_binlca(rtb_rads_to_rpm, rtConstP.pooled6,
+  rtDW.rads_to_rpm = (look1_binlca(rtDW.rads_to_rpm, rtConstP.pooled18,
+    rtConstP.pooled19, 19U) + look1_binlca(rtDW.rads_to_rpm, rtConstP.pooled6,
     rtConstP.pooled22, 13U)) * rtU.AccelPdl;
 
   /* Chart: '<Root>/P2 Supervisory Control' incorporates:
@@ -1522,10 +1622,10 @@ void HevP2PowertrainController_step(void)
     /* Outport: '<Root>/Cltch1Cmd' */
     rtY.Cltch1Cmd = 0.0;
   } else {
-    PwrCmd = rtb_rads_to_rpm * rtU.MotSpd;
+    rtDW.PwrCmd = rtDW.rads_to_rpm * rtU.MotSpd;
 
     /*  Total Pwr Cmd of actuators at pre-transmission location */
-    ChrgPwr = ((0.6 - 811.5 * rtU.VehSpd * rtU.VehSpd * 0.2337 / (19080.0 *
+    rtDW.ChrgPwr = ((0.6 - 811.5 * rtU.VehSpd * rtU.VehSpd * 0.2337 / (19080.0 *
       rtU.BattV * (0.01 * rtU.SOC))) - rtU.SOC / 100.0) * -look1_binlca
       (rtU.VehSpd, rtConstP.ChargeFactor_bp01Data,
        rtConstP.ChargeFactor_tableData, 1U);
@@ -1543,11 +1643,11 @@ void HevP2PowertrainController_step(void)
 
         /* Disable for Function Call SubSystem: '<S6>/Operating_Modes.Driving.EngOnCalc_Drive' */
         /* Disable for Chart: '<S147>/Timer' */
-        elapsedTicks_m = rtM->Timing.clockTick0 - rtDW.previousTicks_o;
+        rtDW.elapsedTicks_m = rtM->Timing.clockTick0 - rtDW.previousTicks_o;
         rtDW.previousTicks_o = rtM->Timing.clockTick0;
-        if (rtDW.temporalCounter_i1_e + elapsedTicks_m <= 63U) {
+        if (rtDW.temporalCounter_i1_e + rtDW.elapsedTicks_m <= 63U) {
           rtDW.temporalCounter_i1_e = (uint8_T)(rtDW.temporalCounter_i1_e +
-            elapsedTicks_m);
+            rtDW.elapsedTicks_m);
         } else {
           rtDW.temporalCounter_i1_e = 63U;
         }
@@ -1555,11 +1655,11 @@ void HevP2PowertrainController_step(void)
         /* End of Disable for Chart: '<S147>/Timer' */
 
         /* Disable for Chart: '<S148>/Timer' */
-        elapsedTicks_m = rtM->Timing.clockTick0 - rtDW.previousTicks;
+        rtDW.elapsedTicks_m = rtM->Timing.clockTick0 - rtDW.previousTicks;
         rtDW.previousTicks = rtM->Timing.clockTick0;
-        if (rtDW.temporalCounter_i1 + elapsedTicks_m <= 127U) {
+        if (rtDW.temporalCounter_i1 + rtDW.elapsedTicks_m <= 127U) {
           rtDW.temporalCounter_i1 = (uint8_T)(rtDW.temporalCounter_i1 +
-            elapsedTicks_m);
+            rtDW.elapsedTicks_m);
         } else {
           rtDW.temporalCounter_i1 = 127U;
         }
@@ -1573,25 +1673,26 @@ void HevP2PowertrainController_step(void)
         rtY.Neutral = 1.0;
 
         /* Outputs for Function Call SubSystem: '<S6>/Operating_Modes.Stationary_Charging.EngOnCalc_Stationary' */
-        Operating_ModesStationary_ChargingEngOnCalc_Stationary(rtU.SOC, &Relay,
+        Operating_ModesStationary_ChargingEngOnCalc_Stationary(rtU.SOC,
+          &rtDW.Relay,
           &rtDW.Operating_ModesStationary_ChargingEngOnCalc_Stationary_e);
 
         /* End of Outputs for SubSystem: '<S6>/Operating_Modes.Stationary_Charging.EngOnCalc_Stationary' */
         rtDW.is_Stationary_Charging = IN_Off;
-        OpMode = 7.0;
+        rtDW.OpMode = 7.0;
       } else {
         /* Outputs for Function Call SubSystem: '<S6>/Operating_Modes.Driving.EngOnCalc_Drive' */
         /* RelationalOperator: '<S147>/Relational Operator1' incorporates:
          *  Inport: '<Root>/BattPwr'
          */
-        rtb_RelationalOperator1 = (rtU.BattPwr >= Product_a);
+        rtDW.RelationalOperator1 = (rtU.BattPwr >= rtDW.Product_a);
 
         /* Chart: '<S147>/Timer' */
-        elapsedTicks_m = rtM->Timing.clockTick0 - rtDW.previousTicks_o;
+        rtDW.elapsedTicks_m = rtM->Timing.clockTick0 - rtDW.previousTicks_o;
         rtDW.previousTicks_o = rtM->Timing.clockTick0;
-        if (rtDW.temporalCounter_i1_e + elapsedTicks_m <= 63U) {
+        if (rtDW.temporalCounter_i1_e + rtDW.elapsedTicks_m <= 63U) {
           rtDW.temporalCounter_i1_e = (uint8_T)(rtDW.temporalCounter_i1_e +
-            elapsedTicks_m);
+            rtDW.elapsedTicks_m);
         } else {
           rtDW.temporalCounter_i1_e = 63U;
         }
@@ -1602,7 +1703,7 @@ void HevP2PowertrainController_step(void)
         } else {
           switch (rtDW.is_c1_HevP2PowertrainController) {
            case IN_StartTimer:
-            if (rtb_RelationalOperator1) {
+            if (rtDW.RelationalOperator1) {
               rtDW.temporalCounter_i1_e = 0U;
               rtDW.is_c1_HevP2PowertrainController = IN_Wait;
             } else {
@@ -1611,7 +1712,7 @@ void HevP2PowertrainController_step(void)
             break;
 
            case IN_TimerDone:
-            if (!rtb_RelationalOperator1) {
+            if (!rtDW.RelationalOperator1) {
               rtDW.is_c1_HevP2PowertrainController = IN_StartTimer;
             } else {
               rtDW.Out_l = 1.0;
@@ -1620,7 +1721,7 @@ void HevP2PowertrainController_step(void)
 
            default:
             /* case IN_Wait: */
-            if (!rtb_RelationalOperator1) {
+            if (!rtDW.RelationalOperator1) {
               rtDW.is_c1_HevP2PowertrainController = IN_StartTimer;
             } else if (rtDW.temporalCounter_i1_e >= 50) {
               rtDW.is_c1_HevP2PowertrainController = IN_TimerDone;
@@ -1638,20 +1739,20 @@ void HevP2PowertrainController_step(void)
          *  RelationalOperator: '<S149>/UpperRelop'
          *  Switch: '<S149>/Switch'
          */
-        if (ChrgPwr > Product_a) {
-          Relay = Product_a;
-        } else if (ChrgPwr < Product1) {
+        if (rtDW.ChrgPwr > rtDW.Product_a) {
+          rtDW.Relay = rtDW.Product_a;
+        } else if (rtDW.ChrgPwr < rtDW.Product1) {
           /* Switch: '<S149>/Switch' */
-          Relay = Product1;
+          rtDW.Relay = rtDW.Product1;
         } else {
-          Relay = ChrgPwr;
+          rtDW.Relay = rtDW.ChrgPwr;
         }
 
         /* Sum: '<S29>/Subtract' incorporates:
          *  Constant: '<S29>/Constant'
          *  Switch: '<S149>/Switch2'
          */
-        Relay = (PwrCmd - Relay) - 11408.0;
+        rtDW.Relay = (rtDW.PwrCmd - rtDW.Relay) - 11408.0;
 
         /* Switch: '<S151>/Switch' incorporates:
          *  Constant: '<S151>/Upper Limit'
@@ -1664,21 +1765,21 @@ void HevP2PowertrainController_step(void)
          *  RelationalOperator: '<S154>/Compare'
          *  UnitDelay: '<S151>/Unit Delay'
          */
-        if ((Relay > 0.0) && (!rtDW.UnitDelay_DSTATE)) {
-          rtb_RelationalOperator1 = true;
+        if ((rtDW.Relay > 0.0) && (!rtDW.UnitDelay_DSTATE)) {
+          rtDW.RelationalOperator1 = true;
         } else {
-          rtb_RelationalOperator1 = (((!(Relay <= -11408.0)) ||
+          rtDW.RelationalOperator1 = (((!(rtDW.Relay <= -11408.0)) ||
             (!rtDW.UnitDelay_DSTATE)) && rtDW.UnitDelay_DSTATE);
         }
 
         /* End of Switch: '<S151>/Switch' */
 
         /* Chart: '<S148>/Timer' */
-        elapsedTicks_m = rtM->Timing.clockTick0 - rtDW.previousTicks;
+        rtDW.elapsedTicks_m = rtM->Timing.clockTick0 - rtDW.previousTicks;
         rtDW.previousTicks = rtM->Timing.clockTick0;
-        if (rtDW.temporalCounter_i1 + elapsedTicks_m <= 127U) {
+        if (rtDW.temporalCounter_i1 + rtDW.elapsedTicks_m <= 127U) {
           rtDW.temporalCounter_i1 = (uint8_T)(rtDW.temporalCounter_i1 +
-            elapsedTicks_m);
+            rtDW.elapsedTicks_m);
         } else {
           rtDW.temporalCounter_i1 = 127U;
         }
@@ -1689,7 +1790,7 @@ void HevP2PowertrainController_step(void)
         } else {
           switch (rtDW.is_c8_HevP2PowertrainController) {
            case IN_StartTimer:
-            if (rtb_RelationalOperator1) {
+            if (rtDW.RelationalOperator1) {
               rtDW.temporalCounter_i1 = 0U;
               rtDW.is_c8_HevP2PowertrainController = IN_Wait;
             } else {
@@ -1698,7 +1799,7 @@ void HevP2PowertrainController_step(void)
             break;
 
            case IN_TimerDone:
-            if ((!rtb_RelationalOperator1) && (rtDW.temporalCounter_i1 >= 100))
+            if ((!rtDW.RelationalOperator1) && (rtDW.temporalCounter_i1 >= 100))
             {
               rtDW.is_c8_HevP2PowertrainController = IN_StartTimer;
             } else {
@@ -1708,7 +1809,7 @@ void HevP2PowertrainController_step(void)
 
            default:
             /* case IN_Wait: */
-            if (!rtb_RelationalOperator1) {
+            if (!rtDW.RelationalOperator1) {
               rtDW.is_c8_HevP2PowertrainController = IN_StartTimer;
             } else if (rtDW.temporalCounter_i1 >= 100) {
               rtDW.temporalCounter_i1 = 0U;
@@ -1723,36 +1824,36 @@ void HevP2PowertrainController_step(void)
         /* End of Chart: '<S148>/Timer' */
 
         /* Logic: '<S29>/Logical Operator' */
-        LogicalOperator = ((rtDW.Out != 0.0) || (rtDW.Out_l != 0.0));
+        rtDW.LogicalOperator = ((rtDW.Out != 0.0) || (rtDW.Out_l != 0.0));
 
         /* Update for UnitDelay: '<S151>/Unit Delay' */
-        rtDW.UnitDelay_DSTATE = rtb_RelationalOperator1;
-        Relay = ((rtDW.Out != 0.0) || (rtDW.Out_l != 0.0));
+        rtDW.UnitDelay_DSTATE = rtDW.RelationalOperator1;
+        rtDW.Relay = ((rtDW.Out != 0.0) || (rtDW.Out_l != 0.0));
 
         /* End of Outputs for SubSystem: '<S6>/Operating_Modes.Driving.EngOnCalc_Drive' */
         switch (rtDW.is_Driving) {
          case IN_EV:
-          if (LogicalOperator) {
+          if (rtDW.LogicalOperator) {
             rtDW.is_Driving = IN_Wait;
-            OpMode = 2.0;
+            rtDW.OpMode = 2.0;
           } else {
-            OpMode = 1.0;
+            rtDW.OpMode = 1.0;
           }
           break;
 
          case IN_PHEV:
-          if (!LogicalOperator) {
+          if (!rtDW.LogicalOperator) {
             rtDW.EngPwrCmd = 0.0;
             rtDW.MotPwrCmd = 0.0;
             rtDW.is_Driving = IN_EV;
-            OpMode = 1.0;
+            rtDW.OpMode = 1.0;
           } else {
-            OpMode = 3.0;
+            rtDW.OpMode = 3.0;
 
             /* Outputs for Function Call SubSystem: '<S6>/Operating_Modes.Driving.PHEV.PHEV' */
-            Operating_ModesDrivingPHEVPHEV(rtb_rads_to_rpm, rtU.MotSpd, PwrCmd,
-              rtU.EngTrqOut, ChrgPwr, Product1, Product_a, &rtDW.MotPwrCmd,
-              &rtDW.EngPwrCmd);
+            Operating_ModesDrivingPHEVPHEV(rtDW.rads_to_rpm, rtU.MotSpd,
+              rtDW.PwrCmd, rtU.EngTrqOut, rtDW.ChrgPwr, rtDW.Product1,
+              rtDW.Product_a, &rtDW.MotPwrCmd, &rtDW.EngPwrCmd);
 
             /* End of Outputs for SubSystem: '<S6>/Operating_Modes.Driving.PHEV.PHEV' */
           }
@@ -1762,19 +1863,19 @@ void HevP2PowertrainController_step(void)
           /* case IN_Wait: */
           if (rtDW.EngStarted != 0.0) {
             rtDW.is_Driving = IN_PHEV;
-            OpMode = 3.0;
+            rtDW.OpMode = 3.0;
 
             /* Outputs for Function Call SubSystem: '<S6>/Operating_Modes.Driving.PHEV.PHEV' */
-            Operating_ModesDrivingPHEVPHEV(rtb_rads_to_rpm, rtU.MotSpd, PwrCmd,
-              rtU.EngTrqOut, ChrgPwr, Product1, Product_a, &rtDW.MotPwrCmd,
-              &rtDW.EngPwrCmd);
+            Operating_ModesDrivingPHEVPHEV(rtDW.rads_to_rpm, rtU.MotSpd,
+              rtDW.PwrCmd, rtU.EngTrqOut, rtDW.ChrgPwr, rtDW.Product1,
+              rtDW.Product_a, &rtDW.MotPwrCmd, &rtDW.EngPwrCmd);
 
             /* End of Outputs for SubSystem: '<S6>/Operating_Modes.Driving.PHEV.PHEV' */
-          } else if (!LogicalOperator) {
+          } else if (!rtDW.LogicalOperator) {
             rtDW.is_Driving = IN_EV;
-            OpMode = 1.0;
+            rtDW.OpMode = 1.0;
           } else {
-            OpMode = 2.0;
+            rtDW.OpMode = 2.0;
           }
           break;
         }
@@ -1787,22 +1888,24 @@ void HevP2PowertrainController_step(void)
       rtY.Neutral = 1.0;
 
       /* Outputs for Function Call SubSystem: '<S6>/Operating_Modes.Stationary_Charging.EngOnCalc_Stationary' */
-      Operating_ModesStationary_ChargingEngOnCalc_Stationary(rtU.SOC, &Relay,
+      Operating_ModesStationary_ChargingEngOnCalc_Stationary(rtU.SOC,
+        &rtDW.Relay,
         &rtDW.Operating_ModesStationary_ChargingEngOnCalc_Stationary_e);
 
       /* End of Outputs for SubSystem: '<S6>/Operating_Modes.Stationary_Charging.EngOnCalc_Stationary' */
       switch (rtDW.is_Stationary_Charging) {
        case IN_Charging:
-        if (!(Relay != 0.0)) {
+        if (!(rtDW.Relay != 0.0)) {
           rtDW.EngPwrCmd = 0.0;
           rtDW.is_Stationary_Charging = IN_Eng_Brake;
-          OpMode = 10.0;
+          rtDW.OpMode = 10.0;
         } else {
-          OpMode = 9.0;
+          rtDW.OpMode = 9.0;
 
           /* Outputs for Function Call SubSystem: '<S6>/Operating_Modes.Stationary_Charging.Charging.ChargePowerCalc' */
           rtDW.EngPwrCmd =
-            Operating_ModesStationary_ChargingChargingChargePowerCalc(Product1);
+            Operating_ModesStationary_ChargingChargingChargePowerCalc
+            (rtDW.Product1);
 
           /* End of Outputs for SubSystem: '<S6>/Operating_Modes.Stationary_Charging.Charging.ChargePowerCalc' */
         }
@@ -1811,24 +1914,25 @@ void HevP2PowertrainController_step(void)
        case IN_Eng_Brake:
         if (rtU.EngSpd < 1.0) {
           rtDW.is_Stationary_Charging = IN_Off;
-          OpMode = 7.0;
+          rtDW.OpMode = 7.0;
         } else {
-          OpMode = 10.0;
+          rtDW.OpMode = 10.0;
         }
         break;
 
        case IN_Eng_Start:
         if (rtDW.EngStarted != 0.0) {
           rtDW.is_Stationary_Charging = IN_Charging;
-          OpMode = 9.0;
+          rtDW.OpMode = 9.0;
 
           /* Outputs for Function Call SubSystem: '<S6>/Operating_Modes.Stationary_Charging.Charging.ChargePowerCalc' */
           rtDW.EngPwrCmd =
-            Operating_ModesStationary_ChargingChargingChargePowerCalc(Product1);
+            Operating_ModesStationary_ChargingChargingChargePowerCalc
+            (rtDW.Product1);
 
           /* End of Outputs for SubSystem: '<S6>/Operating_Modes.Stationary_Charging.Charging.ChargePowerCalc' */
         } else {
-          OpMode = 8.0;
+          rtDW.OpMode = 8.0;
         }
         break;
 
@@ -1869,24 +1973,24 @@ void HevP2PowertrainController_step(void)
 
           /* End of Enable for SubSystem: '<S6>/Operating_Modes.Driving.EngOnCalc_Drive' */
           rtDW.is_Driving = IN_EV;
-          OpMode = 1.0;
-        } else if ((Relay != 0.0) && (rtU.TransGear == 0.0)) {
+          rtDW.OpMode = 1.0;
+        } else if ((rtDW.Relay != 0.0) && (rtU.TransGear == 0.0)) {
           rtDW.is_Stationary_Charging = IN_Eng_Start;
-          OpMode = 8.0;
+          rtDW.OpMode = 8.0;
         } else {
-          OpMode = 7.0;
+          rtDW.OpMode = 7.0;
         }
         break;
       }
     }
 
     if (rtDW.is_Motor_Control == IN_Mot_ChargingMode) {
-      if (OpMode == 7.0) {
+      if (rtDW.OpMode == 7.0) {
         rtDW.is_Motor_Control = IN_TractionModes;
         rtDW.is_TractionModes = IN_Mot_EV;
       } else {
         /* Outputs for Function Call SubSystem: '<S6>/Motor_Control.Mot_ChargingMode.SpdControl' */
-        rtb_rads_to_rpm = Motor_ControlMot_ChargingModeSpdControl(rtM,
+        rtDW.rads_to_rpm = Motor_ControlMot_ChargingModeSpdControl(rtM,
           rtU.EngSpd, rtDW.EngSpdCmd,
           &rtDW.Motor_ControlMot_ChargingModeSpdControl_b);
 
@@ -1894,7 +1998,7 @@ void HevP2PowertrainController_step(void)
       }
 
       /* case IN_TractionModes: */
-    } else if (OpMode == 8.0) {
+    } else if (rtDW.OpMode == 8.0) {
       switch (rtDW.is_TractionModes) {
        case IN_Mot_EV:
         rtDW.is_TractionModes = IN_NO_ACTIVE_CHILD;
@@ -1920,33 +2024,33 @@ void HevP2PowertrainController_step(void)
       /* End of Enable for SubSystem: '<S6>/Motor_Control.Mot_ChargingMode.SpdControl' */
 
       /* Outputs for Function Call SubSystem: '<S6>/Motor_Control.Mot_ChargingMode.SpdControl' */
-      rtb_rads_to_rpm = Motor_ControlMot_ChargingModeSpdControl(rtM, rtU.EngSpd,
+      rtDW.rads_to_rpm = Motor_ControlMot_ChargingModeSpdControl(rtM, rtU.EngSpd,
         rtDW.EngSpdCmd, &rtDW.Motor_ControlMot_ChargingModeSpdControl_b);
 
       /* End of Outputs for SubSystem: '<S6>/Motor_Control.Mot_ChargingMode.SpdControl' */
     } else if (rtDW.is_TractionModes == IN_Mot_EV) {
-      if (OpMode == 3.0) {
+      if (rtDW.OpMode == 3.0) {
         rtDW.is_TractionModes = IN_Mot_PHEV;
 
         /* Outputs for Function Call SubSystem: '<S6>/Motor_Control.TractionModes.Mot_PHEV.MotTrqHEV' */
-        rtb_rads_to_rpm = Motor_ControlTractionModesMot_PHEVMotTrqHEV
+        rtDW.rads_to_rpm = Motor_ControlTractionModesMot_PHEVMotTrqHEV
           (rtDW.MotPwrCmd, rtU.MotSpd);
 
         /* End of Outputs for SubSystem: '<S6>/Motor_Control.TractionModes.Mot_PHEV.MotTrqHEV' */
       }
 
       /* case IN_Mot_PHEV: */
-    } else if ((OpMode == 1.0) || (OpMode == 2.0)) {
+    } else if ((rtDW.OpMode == 1.0) || (rtDW.OpMode == 2.0)) {
       rtDW.is_TractionModes = IN_Mot_EV;
     } else {
       /* Outputs for Function Call SubSystem: '<S6>/Motor_Control.TractionModes.Mot_PHEV.MotTrqHEV' */
-      rtb_rads_to_rpm = Motor_ControlTractionModesMot_PHEVMotTrqHEV
+      rtDW.rads_to_rpm = Motor_ControlTractionModesMot_PHEVMotTrqHEV
         (rtDW.MotPwrCmd, rtU.MotSpd);
 
       /* End of Outputs for SubSystem: '<S6>/Motor_Control.TractionModes.Mot_PHEV.MotTrqHEV' */
     }
 
-    Engine_Control(&Relay, &OpMode);
+    Engine_Control(&rtDW.Relay, &rtDW.OpMode);
   }
 
   /* End of Chart: '<Root>/P2 Supervisory Control' */
@@ -1956,9 +2060,9 @@ void HevP2PowertrainController_step(void)
    *  Inport: '<Root>/DecelPdl'
    */
   if (rtDW.Park > 0.0) {
-    Relay = 1.0;
+    rtDW.Relay = 1.0;
   } else {
-    Relay = rtU.DecelPdl;
+    rtDW.Relay = rtU.DecelPdl;
   }
 
   /* Product: '<S156>/Product2' incorporates:
@@ -1967,19 +2071,19 @@ void HevP2PowertrainController_step(void)
    *  Product: '<S3>/Product1'
    *  Switch: '<S3>/Switch'
    */
-  PwrCmd = Relay * 8.3E+6 * 0.00082466807156732073;
+  rtDW.PwrCmd = rtDW.Relay * 8.3E+6 * 0.00082466807156732073;
 
   /* Product: '<S156>/MotTrq_to_WhlTrq' incorporates:
    *  Gain: '<S156>/rads_to_rpm'
    *  Inport: '<Root>/MotSpd'
    *  Lookup_n-D: '<S156>/MaxMotTrqVsSpd'
    */
-  ChrgPwr = look1_binlca(9.5492965855137211 * rtU.MotSpd, rtConstP.pooled6,
-    rtConstP.pooled22, 13U) * rtb_Gain;
+  rtDW.ChrgPwr = look1_binlca(9.5492965855137211 * rtU.MotSpd, rtConstP.pooled6,
+    rtConstP.pooled22, 13U) * rtDW.Gain;
 
   /* MinMax: '<S156>/MinMax' */
-  if ((PwrCmd <= ChrgPwr) || rtIsNaN(ChrgPwr)) {
-    ChrgPwr = PwrCmd;
+  if ((rtDW.PwrCmd <= rtDW.ChrgPwr) || rtIsNaN(rtDW.ChrgPwr)) {
+    rtDW.ChrgPwr = rtDW.PwrCmd;
   }
 
   /* Product: '<S156>/Product3' incorporates:
@@ -1990,7 +2094,7 @@ void HevP2PowertrainController_step(void)
    *  MinMax: '<S156>/MinMax'
    *  Product: '<S156>/Product1'
    */
-  ChrgPwr *= look1_binlca(rtU.VehSpd, rtConstP.RegenBrakingCutoff_bp01Data,
+  rtDW.ChrgPwr *= look1_binlca(rtU.VehSpd, rtConstP.RegenBrakingCutoff_bp01Data,
     rtConstP.RegenBrakingCutoff_tableData, 1U) * look1_binlca(rtU.SOC,
     rtConstP.pooled23, rtConstP.pooled24, 10U);
 
@@ -2005,7 +2109,7 @@ void HevP2PowertrainController_step(void)
    *  RelationalOperator: '<S9>/Compare'
    */
   if ((!(rtU.AccelPdl > 0.0)) && (!(rtDW.Park == 1.0))) {
-    rtb_rads_to_rpm = -(ChrgPwr / rtb_Gain);
+    rtDW.rads_to_rpm = -(rtDW.ChrgPwr / rtDW.Gain);
   }
 
   /* End of Switch: '<S5>/Accel Decel Switch' */
@@ -2022,10 +2126,10 @@ void HevP2PowertrainController_step(void)
      *  Constant: '<S14>/Constant2'
      *  Product: '<S14>/Product'
      */
-    if (rtU.MotSpd * rtb_rads_to_rpm >= 0.0) {
-      tmp = -1;
+    if (rtU.MotSpd * rtDW.rads_to_rpm >= 0.0) {
+      rtDW.i = -1;
     } else {
-      tmp = 1;
+      rtDW.i = 1;
     }
 
     /* Math: '<S14>/Math Function' incorporates:
@@ -2036,15 +2140,15 @@ void HevP2PowertrainController_step(void)
      *  Lookup_n-D: '<S14>/Eff Map'
      *  Switch: '<S14>/Switch2'
      */
-    rtb_Gain = rt_powd_snf(look2_binlca(fabs(9.5492965855137211 * rtU.MotSpd),
-      fabs(rtb_rads_to_rpm), rtConstP.pooled6, rtConstP.EffMap_bp02Data,
+    rtDW.Gain = rt_powd_snf(look2_binlca(fabs(9.5492965855137211 * rtU.MotSpd),
+      fabs(rtDW.rads_to_rpm), rtConstP.pooled6, rtConstP.EffMap_bp02Data,
       rtConstP.EffMap_tableData, rtConstP.EffMap_maxIndex, 14U) * 0.01, (real_T)
-      tmp);
+      rtDW.i);
 
     /* Product: '<S14>/Product4' incorporates:
      *  Product: '<S14>/Product3'
      */
-    Relay = rtU.MotSpd * rtb_rads_to_rpm * rtb_Gain;
+    rtDW.Relay = rtU.MotSpd * rtDW.rads_to_rpm * rtDW.Gain;
 
     /* Switch: '<S10>/Switch' incorporates:
      *  Constant: '<S17>/Constant'
@@ -2057,7 +2161,8 @@ void HevP2PowertrainController_step(void)
      *  Sum: '<S12>/Subtract'
      *  Sum: '<S12>/Subtract1'
      */
-    if ((!(Product_a - Relay >= 0.0)) || (!(Product1 - Relay <= 0.0))) {
+    if ((!(rtDW.Product_a - rtDW.Relay >= 0.0)) || (!(rtDW.Product1 - rtDW.Relay
+          <= 0.0))) {
       /* Switch: '<S16>/Switch' incorporates:
        *  Constant: '<S21>/Constant'
        *  Constant: '<S22>/Constant'
@@ -2073,15 +2178,15 @@ void HevP2PowertrainController_step(void)
          *  Constant: '<S16>/Constant'
          */
         if (rtU.MotSpd >= 0.0) {
-          tmp = 1;
+          rtDW.i = 1;
         } else {
-          tmp = -1;
+          rtDW.i = -1;
         }
 
-        rtb_rads_to_rpm = 4.0 / (3.0 - rt_powd_snf(rtU.MotSpd / 2.0, 2.0)) *
-          (real_T)tmp;
+        rtDW.rads_to_rpm = 4.0 / (3.0 - rt_powd_snf(rtU.MotSpd / 2.0, 2.0)) *
+          (real_T)rtDW.i;
       } else {
-        rtb_rads_to_rpm = rtU.MotSpd;
+        rtDW.rads_to_rpm = rtU.MotSpd;
       }
 
       /* End of Switch: '<S16>/Switch' */
@@ -2089,21 +2194,21 @@ void HevP2PowertrainController_step(void)
       /* Switch: '<S19>/Switch2' incorporates:
        *  RelationalOperator: '<S19>/LowerRelop1'
        */
-      if (!(Relay > Product_a)) {
+      if (!(rtDW.Relay > rtDW.Product_a)) {
         /* Switch: '<S19>/Switch' incorporates:
          *  RelationalOperator: '<S19>/UpperRelop'
          */
-        if (Relay < Product1) {
-          Product_a = Product1;
+        if (rtDW.Relay < rtDW.Product1) {
+          rtDW.Product_a = rtDW.Product1;
         } else {
-          Product_a = Relay;
+          rtDW.Product_a = rtDW.Relay;
         }
 
         /* End of Switch: '<S19>/Switch' */
       }
 
       /* End of Switch: '<S19>/Switch2' */
-      rtb_rads_to_rpm = Product_a / rtb_Gain / rtb_rads_to_rpm;
+      rtDW.rads_to_rpm = rtDW.Product_a / rtDW.Gain / rtDW.rads_to_rpm;
     }
 
     /* End of Switch: '<S10>/Switch' */
@@ -2115,8 +2220,8 @@ void HevP2PowertrainController_step(void)
    *  Gain: '<S15>/rads_to_rpm'
    *  Inport: '<Root>/MotSpd'
    */
-  Product_a = look1_binlca(9.5492965855137211 * rtU.MotSpd, rtConstP.pooled6,
-    rtConstP.pooled22, 13U);
+  rtDW.Product_a = look1_binlca(9.5492965855137211 * rtU.MotSpd,
+    rtConstP.pooled6, rtConstP.pooled22, 13U);
 
   /* Switch: '<S20>/Switch2' incorporates:
    *  Gain: '<S15>/Gain'
@@ -2124,30 +2229,30 @@ void HevP2PowertrainController_step(void)
    *  RelationalOperator: '<S20>/UpperRelop'
    *  Switch: '<S20>/Switch'
    */
-  if (rtb_rads_to_rpm > Product_a) {
+  if (rtDW.rads_to_rpm > rtDW.Product_a) {
     /* Outport: '<Root>/MotTrqCmd' */
-    rtY.MotTrqCmd = Product_a;
-  } else if (rtb_rads_to_rpm < -Product_a) {
+    rtY.MotTrqCmd = rtDW.Product_a;
+  } else if (rtDW.rads_to_rpm < -rtDW.Product_a) {
     /* Switch: '<S20>/Switch' incorporates:
      *  Gain: '<S15>/Gain'
      *  Outport: '<Root>/MotTrqCmd'
      */
-    rtY.MotTrqCmd = -Product_a;
+    rtY.MotTrqCmd = -rtDW.Product_a;
   } else {
     /* Outport: '<Root>/MotTrqCmd' incorporates:
      *  Switch: '<S20>/Switch'
      */
-    rtY.MotTrqCmd = rtb_rads_to_rpm;
+    rtY.MotTrqCmd = rtDW.rads_to_rpm;
   }
 
   /* End of Switch: '<S20>/Switch2' */
 
   /* Sum: '<S156>/Subtract' */
-  PwrCmd -= ChrgPwr;
+  rtDW.PwrCmd -= rtDW.ChrgPwr;
 
   /* Saturate: '<S156>/Negative 5' */
-  if (PwrCmd <= 0.0) {
-    PwrCmd = 0.0;
+  if (rtDW.PwrCmd <= 0.0) {
+    rtDW.PwrCmd = 0.0;
   }
 
   /* Outport: '<Root>/BrkCmd' incorporates:
@@ -2155,7 +2260,7 @@ void HevP2PowertrainController_step(void)
    *  Product: '<S156>/Product4'
    *  Saturate: '<S156>/Negative 5'
    */
-  rtY.BrkCmd = PwrCmd / 0.00082466807156732073;
+  rtY.BrkCmd = rtDW.PwrCmd / 0.00082466807156732073;
 
   /* Update for DiscreteTransferFcn: '<S1>/Filter MotSpd - tau 0.1s' incorporates:
    *  Inport: '<Root>/MotSpd'
