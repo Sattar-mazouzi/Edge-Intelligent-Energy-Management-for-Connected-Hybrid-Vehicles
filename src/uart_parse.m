@@ -1,7 +1,8 @@
 % Configure serial port
-port = "COM3";          % change to your ESP32 COM port
-baud = 115200;
-s = serialport(port, baud);
+delete(s)
+s = serialport("COM3", 115200);
+
+u = out.simout; 
 
 % Buffer to accumulate incoming text
 buffer = "";
@@ -27,14 +28,17 @@ end
 % Now process actual application data
 stat = 0; 
 while true
-    if (s.NumBytesAvailable > 0 ) && (stat == 1)
-        data = readline(s)  
-        %%read(s,15,"char")
-        % parse your structured packets here
+    if (s.NumBytesAvailable >=44 ) && (stat == 1)
+        %data = readline(s)  
+       raw = read(s, 44, "uint8")   % parse your structured packets here
+       if raw(1) == 170            % check marker
+            data = raw(2:end);      % actual 43-byte packet
+            disp(data);
+        end
        stat  = 0 ;
     end
    if stat == 0  
-   write(s,"hello","char")
+   UART_SendInputs(s,u);
    stat = 1; 
    end 
 end
