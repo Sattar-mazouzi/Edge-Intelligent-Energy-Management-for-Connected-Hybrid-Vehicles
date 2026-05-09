@@ -5,6 +5,9 @@
 		},
 		{
 			"path": "../../models/HEVP2_R2018a/main/Work/HevP2PowertrainController_ert_rtw"
+		},
+		{
+			"path": "../../../../Embedded/Esp32/uart_demo"
 		}
 	],
 	"settings": {}
