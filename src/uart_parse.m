@@ -1,9 +1,28 @@
 % Configure serial port
-delete(s)
-s = serialport("COM3", 115200);
+%delete(s)
+s = serialport("COM6", 115200);
+%u = out.simout;
+AccelPdl    = 50.685;
+DecelPdl    = 8453.98465;
+VehSpdFdbk  = 8451.451;
+EngSpdFdbk  = 0.655445;
+BattSoc     = 1.00654;
+BattPwr     = 54.332065;
+MotSpd      = 0.00032648;
+EngTrqOut   = -3154.5;
+Cltch1State = 1;
+Cltch2State = 0;
+Chrg        = 532.52;
+BattV       = 9.6532654;
+TransGear   = 2;
 
+% Start and End packet Markers
+START_MARKER = uint8(hex2dec('AA'));
+END_MARKER = uint8(hex2dec('FF'));
+
+packet = single([AccelPdl, DecelPdl,VehSpdFdbk, EngSpdFdbk, BattSoc, ... 
+    BattPwr, MotSpd, EngTrqOut, Cltch1State, Cltch2State, Chrg, BattV, TransGear]);
 % Value to send
-val = single(1.654);
 % Buffer to accumulate incoming text
 buffer = "";
 
@@ -24,8 +43,7 @@ while true
     end
    
 end
-START_MARKER = uint8(hex2dec('AA'));
-START_MARKER = uint8(hex2dec('FF'));
+
 % Now process actual application data
 stat = 0; 
 while true
@@ -35,7 +53,7 @@ while true
         marker_byet = read(s, 1, "uint8");
         if marker_byet == 0xAA
 
-        rxBytes = read(s, 6, "single");
+        rxBytes = read(s, 13, "single");
 
         endByte = read(s, 1, "uint8");
 
@@ -50,7 +68,9 @@ while true
         stat  = 0 ;
    end
    if stat == 0  
-   write(s, 5850.27852, "single");
+   write(s, START_MARKER, "uint8");    
+   write(s, packet, "single");
+   write(s, END_MARKER, "uint8");
    stat = 1; 
    end 
 end

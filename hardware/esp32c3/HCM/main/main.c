@@ -20,12 +20,16 @@
  *    2. RAM efficiency
  * Validation result: Not run
  */
-
-#include <stddef.h>
-#include <stdio.h>            /* This example main program uses printf/fflush */
-#include "HevP2PowertrainController.h" /* Model header file */
 #include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "esp_log.h"
+#include <stdio.h>
+#include "esp_system.h"
+#include "driver/uart.h"
+#include "string.h"
+#include <stddef.h>
+#include <stdio.h>                     /* This example main program uses printf/fflush */
+#include "HevP2PowertrainController.h" /* Model header file */
 /*
  * Associating rt_OneStep with a real-time clock or interrupt service routine
  * is what makes the generated code "real-time".  The function rt_OneStep is
@@ -42,7 +46,15 @@
 static const char *TAG = "HCM_MAIN";
 const int time_delay_ms = 10;
 
-//void rt_OneStep(void);
+// uart configuration
+#define UART_PORT UART_NUM_0
+#define BUF_SIZE 1024
+const char *APP_READY = "APP_READY";
+const char *newline = "\n";
+
+/* Model input and output declarations */
+extern ExtU rtU;
+extern ExtY rtY;
 
 void rt_OneStep(void)
 {
@@ -51,7 +63,8 @@ void rt_OneStep(void)
   /* Disable interrupts here */
 
   /* Check for overrun */
-  if (OverrunFlag) {
+  if (OverrunFlag)
+  {
     rtmSetErrorStatus(rtM, "Overrun");
     return;
   }
@@ -82,20 +95,73 @@ void rt_OneStep(void)
  * illustrates how you do this relative to initializing the model.
  */
 
- /* model task */ 
+/* model task */
 void model_task(void *pvParameters)
 {
-    while (1) {
-        ESP_LOGI(TAG, "Executing model step...");
-        rt_OneStep();
-        vTaskDelay(time_delay_ms / portTICK_PERIOD_MS);
-    }
+  while (1)
+  {
+    //ESP_LOGI(TAG, "Executing model step TASK..."); 
+    //printf("Executing model step TASK...");
+    rt_OneStep();
+    //vTaskDelay(time_delay_ms / portTICK_PERIOD_MS);
+  }
 }
+
+void uart_task(void *pvParameters)
+{
+  uint8_t *MARKER = (uint8_t *)malloc(sizeof(uint8_t)); 
+  uint8_t rxData[54];                                           // six floats = 6 * 4 bytes + 2 start and end markers
+  float f[13];
+  char START_MARKER = 0xAA;                                     // start marker
+  char END_MARKER = 0xFF;                                       // end marker
+  
+  //ESP_LOGI(TAG, "Executing UART task...");
+  while (1)
+  {
+    //ESP_LOGI(TAG, "Executing model step..."); 
+    
+      //ESP_LOGI(TAG, "Received data from UART")
+    
+    int len = uart_read_bytes(UART_PORT, rxData, sizeof(rxData), 20 / portTICK_PERIOD_MS);
+
+    if (len == 54)
+    {
+      // Echo back exactly the same 4 bytes
+      // uart_write_bytes(UART_PORT, rxData, len);
+      if (rxData[0] != START_MARKER || rxData[53] != END_MARKER) {
+        //ESP_LOGE(TAG, "Invalid start or end marker");
+        continue;
+      }
+      memcpy(&f, &rxData[1], sizeof(f));
+      uart_write_bytes(UART_PORT, (const char *)&START_MARKER, sizeof(char));
+      uart_write_bytes(UART_PORT, (const char*)f, sizeof(f));
+      // uart_write_bytes(UART_PORT, rxData, len);
+      uart_write_bytes(UART_PORT, (const char *)&END_MARKER, sizeof(char));
+
+      // printf("Received float: %d\n", f);
+    } 
+  
+} 
+}
+
 
 void app_main(void)
 {
+
+  // Configure UART0
+  const uart_config_t uart_config = {
+      .baud_rate = 115200,
+      .data_bits = UART_DATA_8_BITS,
+      .parity = UART_PARITY_DISABLE,
+      .stop_bits = UART_STOP_BITS_1,
+      .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
+  };
+  uart_param_config(UART_PORT, &uart_config);
+  uart_driver_install(UART_PORT, BUF_SIZE, BUF_SIZE, 0, NULL, 0);
+
+
   /* Initialize model */
-  HevP2PowertrainController_initialize();
+  //HevP2PowertrainController_initialize();
 
   /* Attach rt_OneStep to a timer or interrupt service routine with
    * period 0.01 seconds (base rate of the model) here.
@@ -103,12 +169,15 @@ void app_main(void)
    *
    *  rt_OneStep();
    */
-  printf("Warning: The simulation will run forever. "
-         "Generated ERT main won't simulate model step behavior. "
-         "To change this behavior select the 'MAT-file logging' option.\n");
-  fflush((NULL));
+//   printf("Warning: The simulation will run forever. "
+//         "Generated ERT main won't simulate model step behavior. "
+//         "To change this behavior select the 'MAT-file logging' option.\n");
+//          fflush((NULL));
+         /*Run the model task*/
+    uart_write_bytes(UART_PORT, APP_READY, strlen(APP_READY));
+    uart_write_bytes(UART_PORT, newline, strlen(newline));
+    uart_write_bytes(UART_PORT, APP_READY, strlen(APP_READY));
 
-  /*Run the model task*/
-  xTaskCreate(model_task, "model_task", 2048, NULL, 5, NULL);
+  //xTaskCreate(model_task, "model_task", 2048, NULL, 5, NULL);
+  xTaskCreate(uart_task, "uart_task", 4096, NULL, 10, NULL);
 }
-

@@ -12,5 +12,6 @@
     "--background-index",
     "--query-driver=**",
     "--compile-commands-dir=d:\\MATLAB\\Intelligent_EMS_for_connected_Hybrid_Vehicles\\hardware\\esp32c3\\HCM\\build"
-  ]
+  ],
+  "idf.flashType": "UART"
 }
