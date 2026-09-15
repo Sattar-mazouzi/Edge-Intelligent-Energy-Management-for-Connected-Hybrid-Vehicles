@@ -14,7 +14,7 @@ Cltch1State = 1;
 Cltch2State = 0;
 Chrg        = 532.52;
 BattV       = 9.6532654;
-TransGear   = 2;
+TransGear   = 5;
 
 % Start and End packet Markers
 START_MARKER = uint8(hex2dec('AA'));

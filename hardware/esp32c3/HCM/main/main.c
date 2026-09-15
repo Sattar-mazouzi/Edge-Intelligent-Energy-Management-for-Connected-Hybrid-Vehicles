@@ -52,6 +52,13 @@ const int time_delay_ms = 10;
 const char *APP_READY = "APP_READY";
 const char *newline = "\n";
 
+// Uart constants 
+char START_MARKER = 0xAA;                                     // start marker
+char END_MARKER = 0xFF;                                       // end marker
+float f[13];
+SemaphoreHandle_t xDataReady;
+
+
 /* Model input and output declarations */
 extern ExtU rtU;
 extern ExtY rtY;
@@ -107,41 +114,46 @@ void model_task(void *pvParameters)
   }
 }
 
-void uart_task(void *pvParameters)
+void uart_read_task(void *pvParameters)
 {
   uint8_t *MARKER = (uint8_t *)malloc(sizeof(uint8_t)); 
   uint8_t rxData[54];                                           // six floats = 6 * 4 bytes + 2 start and end markers
-  float f[13];
-  char START_MARKER = 0xAA;                                     // start marker
-  char END_MARKER = 0xFF;                                       // end marker
+
   
   //ESP_LOGI(TAG, "Executing UART task...");
   while (1)
   {
-    //ESP_LOGI(TAG, "Executing model step..."); 
-    
       //ESP_LOGI(TAG, "Received data from UART")
     
     int len = uart_read_bytes(UART_PORT, rxData, sizeof(rxData), 20 / portTICK_PERIOD_MS);
 
     if (len == 54)
     {
-      // Echo back exactly the same 4 bytes
-      // uart_write_bytes(UART_PORT, rxData, len);
       if (rxData[0] != START_MARKER || rxData[53] != END_MARKER) {
         //ESP_LOGE(TAG, "Invalid start or end marker");
         continue;
       }
       memcpy(&f, &rxData[1], sizeof(f));
+      xSemaphoreGive(xDataReady);         // signal writer
+      // printf("Received float: %d\n", f);
+    } 
+} 
+}
+
+void uart_write_task(void *pvParameters) {
+
+
+  while(1) {
+      if (xSemaphoreTake(xDataReady, portMAX_DELAY) == pdTRUE) {
       uart_write_bytes(UART_PORT, (const char *)&START_MARKER, sizeof(char));
       uart_write_bytes(UART_PORT, (const char*)f, sizeof(f));
       // uart_write_bytes(UART_PORT, rxData, len);
       uart_write_bytes(UART_PORT, (const char *)&END_MARKER, sizeof(char));
+      }
+  }
 
-      // printf("Received float: %d\n", f);
-    } 
-  
-} 
+
+
 }
 
 
@@ -159,6 +171,8 @@ void app_main(void)
   uart_param_config(UART_PORT, &uart_config);
   uart_driver_install(UART_PORT, BUF_SIZE, BUF_SIZE, 0, NULL, 0);
 
+  // smephore for data ready
+  xDataReady = xSemaphoreCreateBinary();
 
   /* Initialize model */
   //HevP2PowertrainController_initialize();
@@ -179,5 +193,6 @@ void app_main(void)
     uart_write_bytes(UART_PORT, APP_READY, strlen(APP_READY));
 
   //xTaskCreate(model_task, "model_task", 2048, NULL, 5, NULL);
-  xTaskCreate(uart_task, "uart_task", 4096, NULL, 10, NULL);
+  xTaskCreate(uart_read_task, "uart_read_task", 4096, NULL, 10, NULL);
+  xTaskCreate(uart_write_task, "uart_write_task", 4096, NULL, 10, NULL);
 }
