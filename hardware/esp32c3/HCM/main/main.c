@@ -56,7 +56,7 @@ const char *newline = "\n";
 char START_MARKER = 0xAA;                                     // start marker
 char END_MARKER = 0xFF;                                       // end marker
 float f[13];
-SemaphoreHandle_t xDataReady;
+SemaphoreHandle_t rxDone, modelDone;
 
 
 /* Model input and output declarations */
@@ -104,12 +104,22 @@ void rt_OneStep(void)
 
 /* model task */
 void model_task(void *pvParameters)
+
+  /* Attach rt_OneStep to a timer or interrupt service routine with
+   * period 0.01 seconds (base rate of the model) here.
+   * The call syntax for rt_OneStep is
+   *
+   *  rt_OneStep();
+   */
 {
   while (1)
   {
     //ESP_LOGI(TAG, "Executing model step TASK..."); 
     //printf("Executing model step TASK...");
-    rt_OneStep();
+    if (xSemaphoreTake(rxDone, portMAX_DELAY) == pdTRUE) {
+      rt_OneStep(); 
+      xSemaphoreGive(modelDone);             // signal TX
+  }
     //vTaskDelay(time_delay_ms / portTICK_PERIOD_MS);
   }
 }
@@ -134,21 +144,19 @@ void uart_read_task(void *pvParameters)
         continue;
       }
       memcpy(&f, &rxData[1], sizeof(f));
-      xSemaphoreGive(xDataReady);         // signal writer
-      // printf("Received float: %d\n", f);
+      xSemaphoreGive(rxDone);         // signal to model task
     } 
 } 
 }
 
 void uart_write_task(void *pvParameters) {
 
-
   while(1) {
-      if (xSemaphoreTake(xDataReady, portMAX_DELAY) == pdTRUE) {
-      uart_write_bytes(UART_PORT, (const char *)&START_MARKER, sizeof(char));
-      uart_write_bytes(UART_PORT, (const char*)f, sizeof(f));
-      // uart_write_bytes(UART_PORT, rxData, len);
-      uart_write_bytes(UART_PORT, (const char *)&END_MARKER, sizeof(char));
+      if (xSemaphoreTake(modelDone, portMAX_DELAY) == pdTRUE) {
+        uart_write_bytes(UART_PORT, (const char *)&START_MARKER, sizeof(char));
+        uart_write_bytes(UART_PORT, (const char*)f, sizeof(f));
+        // uart_write_bytes(UART_PORT, rxData, len);
+        uart_write_bytes(UART_PORT, (const char *)&END_MARKER, sizeof(char));
       }
   }
 
@@ -171,18 +179,13 @@ void app_main(void)
   uart_param_config(UART_PORT, &uart_config);
   uart_driver_install(UART_PORT, BUF_SIZE, BUF_SIZE, 0, NULL, 0);
 
-  // smephore for data ready
-  xDataReady = xSemaphoreCreateBinary();
+  // semaphore for data ready
+  rxDone = xSemaphoreCreateBinary();
+  modelDone = xSemaphoreCreateBinary();
 
   /* Initialize model */
-  //HevP2PowertrainController_initialize();
+  HevP2PowertrainController_initialize();
 
-  /* Attach rt_OneStep to a timer or interrupt service routine with
-   * period 0.01 seconds (base rate of the model) here.
-   * The call syntax for rt_OneStep is
-   *
-   *  rt_OneStep();
-   */
 //   printf("Warning: The simulation will run forever. "
 //         "Generated ERT main won't simulate model step behavior. "
 //         "To change this behavior select the 'MAT-file logging' option.\n");
@@ -192,7 +195,7 @@ void app_main(void)
     uart_write_bytes(UART_PORT, newline, strlen(newline));
     uart_write_bytes(UART_PORT, APP_READY, strlen(APP_READY));
 
-  //xTaskCreate(model_task, "model_task", 2048, NULL, 5, NULL);
+  xTaskCreate(model_task, "model_task", 2048, NULL, 5, NULL);
   xTaskCreate(uart_read_task, "uart_read_task", 4096, NULL, 10, NULL);
   xTaskCreate(uart_write_task, "uart_write_task", 4096, NULL, 10, NULL);
 }

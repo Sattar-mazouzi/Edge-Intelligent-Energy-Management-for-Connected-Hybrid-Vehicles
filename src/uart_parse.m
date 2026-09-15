@@ -2,7 +2,7 @@
 %delete(s)
 s = serialport("COM6", 115200);
 %u = out.simout;
-AccelPdl    = 50.685;
+AccelPdl    = 60.685;
 DecelPdl    = 8453.98465;
 VehSpdFdbk  = 8451.451;
 EngSpdFdbk  = 0.655445;
@@ -14,7 +14,7 @@ Cltch1State = 1;
 Cltch2State = 0;
 Chrg        = 532.52;
 BattV       = 9.6532654;
-TransGear   = 5;
+TransGear   = 9;
 
 % Start and End packet Markers
 START_MARKER = uint8(hex2dec('AA'));
